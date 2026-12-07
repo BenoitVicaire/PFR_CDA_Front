@@ -61,6 +61,7 @@ export const firebaseAuthService: AuthService = {
   },
 
   async sendPasswordReset(email) {
+    auth.languageCode = "fr" // e-mail et page de réinitialisation de Firebase en français
     await sendPasswordResetEmail(auth, email)
   },
 

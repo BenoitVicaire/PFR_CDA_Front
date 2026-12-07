@@ -43,6 +43,7 @@ export const routes: RouteObject[] = [
             children: [
               { path: "/inscription", element: <RegisterPage /> },
               { path: "/connexion", element: <LoginPage /> },
+              { path: "/mot-de-passe-oublie", element: <ForgotPasswordPage /> },
             ],
           },
         ],
@@ -50,7 +51,6 @@ export const routes: RouteObject[] = [
       {
         element: <PublicLayout />,
         children: [
-          { path: "/mot-de-passe-oublie", element: <ForgotPasswordPage /> },
           { path: "/mot-de-passe-reset/:token", element: <ResetPasswordPage /> },
           { path: "/mentions-legales", element: <LegalNoticePage /> },
           { path: "/politique-confidentialite", element: <PrivacyPolicyPage /> },
