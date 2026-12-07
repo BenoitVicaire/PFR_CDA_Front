@@ -8,10 +8,49 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  quality:
+    name: Qualité (format, lint, build, audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v4
+
+      - name: Installation de pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Installation de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Installation des dépendances
+        run: pnpm install --frozen-lockfile
+        env:
+          CYPRESS_INSTALL_BINARY: 0
+
+      - name: Formatage
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      # Vérifie aussi les types (tsc -b).
+      - name: Build
+        run: pnpm build
+
+      # ENF-S07 : aucune vulnérabilité critique dans les dépendances de production.
+      - name: Audit des dépendances
+        run: pnpm audit --prod --audit-level critical
+
   unit:
     name: Vitest (couverture)
     runs-on: ubuntu-latest
