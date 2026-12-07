@@ -1,5 +1,6 @@
 import type { Budget, BudgetStatus } from "@/types/budget";
 import type { Operation } from "@/types/operation";
+import { shiftMonth } from "@/lib/date";
 
 
 /**
@@ -34,6 +35,24 @@ export function getStatus(current:number,max:number): BudgetStatus{
 	if(ratio > 1) return "over"
 	if(ratio >= 0.8) return "warning"
 	return "ok"
+}
+
+/**
+ * Prépare la reconduction des budgets du mois précédent vers `month` (US-015, EF-D02).
+ * Une catégorie sans budget en reçoit un ; un plafond différent est remplacé ; les budgets
+ * qui n'existaient pas le mois précédent sont laissés tels quels. Fonction pure.
+ */
+export function planCarryOver(budgets: Budget[], month: string) {
+	const current = new Map(budgets.filter((b) => b.month === month).map((b) => [b.categoryId, b]))
+	const creations: Omit<Budget, "id">[] = []
+	const updates: Pick<Budget, "id" | "capCents">[] = []
+
+	for (const { categoryId, capCents } of budgets.filter((b) => b.month === shiftMonth(month, -1))) {
+		const existing = current.get(categoryId)
+		if (!existing) creations.push({ categoryId, month, capCents })
+		else if (existing.capCents !== capCents) updates.push({ id: existing.id, capCents })
+	}
+	return { creations, updates }
 }
 
 /**

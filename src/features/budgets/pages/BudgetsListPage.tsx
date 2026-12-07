@@ -13,13 +13,13 @@ import { getSpentCents, groupBudgetsByAlert } from "../budget-utils";
 import { OverBudgetAlert } from "../OverBudgetAlert";
 import type { Budget } from "@/types/budget";
 import { firebaseBudgetService } from "@/services/firebase/budget.service";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { CarryOverBudgets } from "../CarryOverBudgets";
 
 export function BudgetsListPage() {
 	const { user } = useAuth()
 	const [operations, setOperations] = useState<Operation[]>([])
 	const [loading, setLoading] = useState(true)
-	const [budgets, setBudgets] = useState<Budget[]>([])
+	const [allBudgets, setAllBudgets] = useState<Budget[]>([])
 	const currentMonth = toLocalMonth()
 	const [error, setError] = useState<string | null>(null)
 
@@ -30,23 +30,26 @@ export function BudgetsListPage() {
 		setMonthFilter(value);
 	}
 
-	// function handleCarryOver() {
-	// 	console.log("Work in progress");
-	// }
+	// Tous les budgets sont lus : la reconduction a besoin du mois précédent.
+	const budgets = monthFilter ? allBudgets.filter((b) => b.month === monthFilter) : allBudgets
+
+	async function reloadBudgets() {
+		if (user) setAllBudgets(await firebaseBudgetService.list(user.id))
+	}
 
 	useEffect(() => {
 		if (!user) return
 		Promise.all([
 			firebaseOperationService.list(user.id),
-			firebaseBudgetService.list(user.id, monthFilter),
+			firebaseBudgetService.list(user.id),
 		])
 		.then(([operation,budget]) => {
 		  setOperations(operation)
-		  setBudgets(budget)
+		  setAllBudgets(budget)
 		  setError(null)
 		}).catch(()=> setError("Impossible de charger les budgets."))
 		.finally(()=> setLoading(false))
-	  }, [user,monthFilter])
+	  }, [user])
 
 	return (
 		<section className="mx-auto w-full max-w-3xl px-4 py-12">
@@ -63,28 +66,18 @@ export function BudgetsListPage() {
 						value={monthFilter}
 						onChange={updateMonthFilter}
 					/>
-					<Tooltip>
-						<TooltipTrigger asChild>
-							<span tabIndex={0} className="inline-block sm:ml-auto">
-								<Button
-									variant="outline"
-									// onClick={handleCarryOver} 
-									disabled
-								>
-									Reconduire le mois précédent
-								</Button>
-							</span>
-						</TooltipTrigger>
-						<TooltipContent>
-							Bientôt disponible
-						</TooltipContent>
-					</Tooltip>
-
-					<Button asChild>
+					<Button asChild className="sm:ml-auto">
 						<Link to="/budgets/new">+ Ajouter un budget</Link>
 					</Button>
 				</div>
 			</div>
+
+			{/* La reconduction vise un mois précis : rien à proposer sur « Tous les mois ». */}
+			{!loading && !error && monthFilter ? (
+				<div className="mt-3">
+					<CarryOverBudgets budgets={allBudgets} month={monthFilter} onDone={reloadBudgets} />
+				</div>
+			) : null}
 
 			{loading ? (
 				<p className="mt-6 text-muted-foreground">Chargement…</p>
