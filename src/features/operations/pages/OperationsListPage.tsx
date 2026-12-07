@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Link, useLocation } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 
 import { LoadError } from "@/components/LoadError"
 import { MonthPicker } from "@/components/MonthPicker"
@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAuth } from "@/hooks/useAuth"
 import { firebaseOperationService } from "@/services/firebase/operation.service"
 import { useCategories } from "@/hooks/useCategories"
-import { toLocalMonth } from "@/lib/date"
+import { formatDate, toLocalMonth } from "@/lib/date"
 import type { Operation } from "@/types"
 
 const PAGE_SIZE = 25
@@ -21,6 +21,7 @@ type SortOption = "date-desc" | "date-asc" | "amount-desc" | "amount-asc"
 
 export function OperationsListPage() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [operations, setOperations] = useState<Operation[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -86,6 +87,12 @@ export function OperationsListPage() {
 
   const total = useMemo(
     () => filtered.reduce((sum, op) => sum + (op.type === "income" ? op.amountCents : -op.amountCents), 0),
+    [filtered],
+  )
+
+  // US-009 : somme des dépenses correspondant aux filtres, toutes pages confondues.
+  const expenseTotal = useMemo(
+    () => filtered.reduce((sum, op) => sum + (op.type === "expense" ? op.amountCents : 0), 0),
     [filtered],
   )
 
@@ -161,11 +168,19 @@ export function OperationsListPage() {
               </TableHeader>
               <TableBody>
                 {pageItems.map((operation) => (
-                  <TableRow key={operation.id}>
+                  // Toute la ligne ouvre le détail à la souris ; au clavier, c'est le lien sur la date.
+                  <TableRow
+                    key={operation.id}
+                    className="cursor-pointer"
+                    onClick={(event) => {
+                      // Un clic sur le lien navigue déjà : ne pas empiler deux fois la page dans l'historique.
+                      if (!(event.target as HTMLElement).closest("a")) navigate(`/operations/${operation.id}`)
+                    }}
+                  >
                     {/* max-w-0 w-full : sur mobile la colonne prend la place restante et son texte est tronqué. */}
                     <TableCell className="w-full max-w-0 sm:w-auto sm:max-w-none">
                       <Link to={`/operations/${operation.id}`} className="block font-medium text-primary">
-                        {operation.date}
+                        {formatDate(operation.date)}
                       </Link>
                       {/* Sous 640 px, catégorie et libellé passent sous la date pour garder le montant visible. */}
                       <span className="block truncate text-xs text-muted-foreground sm:hidden">
@@ -196,12 +211,17 @@ export function OperationsListPage() {
             </Table>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <p className="font-medium text-primary">
-                Total :{" "}
-                <span className={total >= 0 ? "text-success" : "text-destructive"}>
-                  {CURRENCY.format(total / 100)}
-                </span>
-              </p>
+              <div className="font-medium text-primary">
+                <p>
+                  Total des dépenses : <span className="text-destructive">{CURRENCY.format(expenseTotal / 100)}</span>
+                </p>
+                <p className="text-sm">
+                  Solde :{" "}
+                  <span className={total >= 0 ? "text-success" : "text-destructive"}>
+                    {CURRENCY.format(total / 100)}
+                  </span>
+                </p>
+              </div>
               <div className="flex items-center gap-2">
                 <Button
                   variant="outline"

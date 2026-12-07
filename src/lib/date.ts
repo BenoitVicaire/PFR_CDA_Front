@@ -18,6 +18,12 @@ export function shiftMonth(month: string, delta: number): string {
   return toLocalMonth(new Date(year, monthNumber - 1 + delta, 1))
 }
 
+/** "2026-11-05" → "05/11/2026". Simple découpage : aucun risque de décalage de fuseau. */
+export function formatDate(date: string): string {
+  const [year, month, day] = date.split("-")
+  return `${day}/${month}/${year}`
+}
+
 /** "2026-11" → "novembre 2026". */
 export function formatMonth(month: string): string {
   const [year, monthNumber] = month.split("-").map(Number)

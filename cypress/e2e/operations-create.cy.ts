@@ -51,7 +51,7 @@ describe("Opérations : saisie (US-006, EF-B01)", () => {
     // La liste s'ouvre sur le mois en cours : on affiche tous les mois pour retrouver la date future.
     cy.contains("button", /^\S+ \d{4}$/).click()
     cy.contains("button", "Tous les mois").click()
-    cy.contains("tr", "Voyage prévu").should("contain", futureDate)
+    cy.contains("tr", "Voyage prévu").should("contain", `15/06/${futureDate.slice(0, 4)}`)
   })
 
   it("CT-OP-20 : refuse une date à plus de 5 ans", () => {
