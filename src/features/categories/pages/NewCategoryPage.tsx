@@ -1,5 +1,30 @@
-import { PagePlaceholder } from "@/components/PagePlaceholder"
+import { useNavigate } from "react-router-dom"
 
+import { CategoryCard } from "@/features/categories/CategoryCard"
+import { CategoryForm } from "@/features/categories/CategoryForm"
+import { isNameTaken } from "@/features/categories/category-utils"
+import { DuplicateCategoryError } from "@/features/categories/errors"
+import type { CategoryFormValues } from "@/features/categories/schemas"
+import { useAuth } from "@/hooks/useAuth"
+import { firebaseCategoryService } from "@/services/firebase/category.service"
+
+/** US-012, EF-C01 : création d'une catégorie personnalisée. */
 export function NewCategoryPage() {
-  return <PagePlaceholder title="Nouvelle catégorie" description="US-012 — formulaire à construire avec react-hook-form + zod." />
+  const { user } = useAuth()
+  const navigate = useNavigate()
+
+  async function handleSubmit(values: CategoryFormValues) {
+    if (!user) return
+    // Vérification côté client ; l'API Laravel devra aussi l'imposer (contrainte unique en base).
+    const categories = await firebaseCategoryService.list(user.id)
+    if (isNameTaken(categories, values.name)) throw new DuplicateCategoryError()
+    await firebaseCategoryService.create(user.id, { ...values, isDefault: false })
+    navigate("/categories")
+  }
+
+  return (
+    <CategoryCard title="Nouvelle catégorie">
+      <CategoryForm submitLabel="Créer" onSubmit={handleSubmit} onCancel={() => navigate("/categories")} />
+    </CategoryCard>
+  )
 }
