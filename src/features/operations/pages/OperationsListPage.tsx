@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAuth } from "@/hooks/useAuth"
 import { firebaseOperationService } from "@/services/firebase/operation.service"
 import { useCategories } from "@/hooks/useCategories"
+import { toLocalMonth } from "@/lib/date"
 import type { Operation } from "@/types"
 
 const PAGE_SIZE = 25
@@ -29,7 +30,8 @@ export function OperationsListPage() {
   // Filtres initiaux transmis par la légende du camembert du dashboard (EF-F03).
   const initialFilters = useLocation().state as { categoryId?: string; month?: string } | null
   const [categoryFilter, setCategoryFilter] = useState<string>(initialFilters?.categoryId ?? "all")
-  const [monthFilter, setMonthFilter] = useState<string>(initialFilters?.month ?? "")
+  // US-009 : le mois en cours par défaut ; « Tous les mois » reste proposé dans le sélecteur.
+  const [monthFilter, setMonthFilter] = useState<string>(initialFilters?.month ?? toLocalMonth())
   const [sort, setSort] = useState<SortOption>("date-desc")
   const [page, setPage] = useState(1)
 

@@ -48,6 +48,9 @@ describe("Opérations : saisie (US-006, EF-B01)", () => {
     cy.fillOperationForm({ amount: "80", category: "Loisirs", date: futureDate, label: "Voyage prévu" })
     cy.contains("button", "Valider").click()
 
+    // La liste s'ouvre sur le mois en cours : on affiche tous les mois pour retrouver la date future.
+    cy.contains("button", /^\S+ \d{4}$/).click()
+    cy.contains("button", "Tous les mois").click()
     cy.contains("tr", "Voyage prévu").should("contain", futureDate)
   })
 
@@ -75,7 +78,11 @@ describe("Opérations : catégories selon le type (EF-B01)", () => {
     cy.login()
     cy.navigateTo("Opérations")
     cy.contains("a", "Ajouter").click()
-    cy.selectOption("#categoryId", "Alimentation")
+    // Dépense (choix par défaut) : le salaire, qui est un revenu, n'est pas proposé.
+    cy.get("#categoryId").click()
+    cy.contains('[role="option"]', "Alimentation").should("exist")
+    cy.contains('[role="option"]', "Salaire").should("not.exist")
+    cy.get('[role="option"]').contains("Alimentation").click()
 
     cy.contains("label", "Revenus").click()
     cy.get("#categoryId").should("contain", "Sélectionner").click()
