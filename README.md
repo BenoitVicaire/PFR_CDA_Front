@@ -9,7 +9,7 @@ Projet fil rouge de la formation CDA (Concepteur Développeur d'Applications) ce
 - **Dashboard** : balance du mois (revenus, dépenses, évolution par rapport au mois précédent) et alertes de dépassement de budget.
 - **Opérations** : ajout, modification et suppression des revenus et dépenses, avec filtres (type, catégorie, mois), tri et pagination.
 - **Budgets** : un plafond mensuel par catégorie de dépenses, une jauge de consommation (vert, orange, rouge selon le pourcentage utilisé) et une alerte listant les budgets dépassés ou à surveiller.
-- **Catégories** : catégories de dépenses et de revenus créées par défaut à l'inscription (la création de catégories personnalisées est à venir).
+- **Catégories** : 12 catégories créées à l'inscription, puis création, modification et suppression de catégories personnalisées (nom, icône, couleur) ; les opérations d'une catégorie supprimée sont réaffectées.
 - **Profil** : export des données en JSON ([format](docs/export-donnees.md)) et suppression du compte.
 
 ## Stack technique

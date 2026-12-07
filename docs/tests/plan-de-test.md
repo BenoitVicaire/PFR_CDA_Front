@@ -25,6 +25,7 @@ Ce document décrit comment la fonctionnalité centrale de l'application, la ges
 | EF-B03 | US-009 | Liste, filtres, tri et pagination |
 | | US-014 | Un seul budget par catégorie et par mois |
 | EF-E01 | US-016 | Alertes de budget : répercussion des saisies, détail des dépassements |
+| EF-C01 | US-012, US-013 | Création, modification et suppression des catégories |
 | EF-A05 | US-005 | Suppression du compte confirmée par mot de passe |
 | EF-G01 | US-021 | Export des données en JSON |
 | EF-G02 | US-022 | Accès aux documents légaux et rubriques exigées |
@@ -36,7 +37,7 @@ Ce document décrit comment la fonctionnalité centrale de l'application, la ges
 
 - Réinitialisation du mot de passe.
 - E-mail de confirmation de suppression du compte (US-005) : il demande un serveur, non développé.
-- Gestion des catégories personnalisées, modification d'un budget et création réussie d'un budget.
+- Modification d'un budget et création réussie d'un budget dans Cypress (couvertes par Vitest).
 - Recherche dans les libellés (EF-B04), non encore développée.
 - Purge des opérations supprimées au bout de 30 jours (traitement côté serveur).
 - Tests de performance (ENF01, ENF02).
@@ -227,7 +228,20 @@ Préconditions communes : compte de démonstration connecté, page Profil affich
 | CT-PRF-04 | US-005, EF-A05 | N | Confirmer avec le bon mot de passe puis tenter de se reconnecter | Retour à la connexion avec confirmation, reconnexion refusée | `profile.cy.ts` |
 | CT-PRF-05 | US-005 | N | Ouvrir la confirmation puis annuler | Fenêtre fermée, rien n'est supprimé | `profile.cy.ts` |
 
-### 5.11 Accessibilité
+### 5.11 Catégories
+
+Préconditions communes : compte de démonstration connecté, page Catégories affichée.
+
+| ID | Exigence | Type | Scénario | Résultat attendu | Spec |
+|---|---|---|---|---|---|
+| CT-CAT-01 | US-012, EF-C01 | N | Créer « Escalade » puis ouvrir la saisie d'une opération | Catégorie listée et proposée | `categories.cy.ts` |
+| CT-CAT-02 | EF-C01 | E | Créer « sante » alors que « Santé » existe | Nom refusé | `categories.cy.ts` |
+| CT-CAT-03 | US-013, EF-C02 | N | Renommer « Loisirs » en « Sorties » | Nouveau nom, toujours « par défaut » | `categories.cy.ts` |
+| CT-CAT-04 | EF-C01 | L | Ouvrir la modification de « Divers » | Nom en lecture seule, motif affiché | `categories.cy.ts` |
+| CT-CAT-05 | US-013, EF-C01 | N | Supprimer une catégorie portant une opération | Décompte annoncé, opération passée à « Divers » | `categories.cy.ts` |
+| CT-CAT-06 | EF-C02 | L | Ouvrir une catégorie par défaut | Aucun bouton de suppression | `categories.cy.ts` |
+
+### 5.12 Accessibilité
 
 | ID | Exigence | Type | Scénario | Résultat attendu | Spec |
 |---|---|---|---|---|---|
@@ -258,6 +272,7 @@ Les cas suivants analysent les règles WCAG 2.1 A et AA, contraste compris.
 | CT-A11Y-20 | ENF-U01 | N | Sur mobile, dashboard puis page Profil atteinte par le menu | Aucune violation | `accessibility-screens.cy.ts` |
 | CT-A11Y-21 | ENF-U01 | E | Message d'échec de chargement | Aucune violation | `accessibility-screens.cy.ts` |
 | CT-A11Y-22 | ENF-U01 | N | Page Profil, puis confirmation de suppression ouverte | Aucune violation | `accessibility-screens.cy.ts` |
+| CT-A11Y-23 | ENF-U01 | N | Création d'une catégorie, puis modification de « Divers » | Aucune violation | `accessibility-screens.cy.ts` |
 
 ## 6. Critères d'entrée et de sortie
 
@@ -298,7 +313,11 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 | Général | Les données sont en mémoire : aucun test ne valide la persistance réelle. L'écriture groupée des catégories, l'annulation du compte après un échec d'inscription et la suppression du compte (US-005) ne sont testées que sur le service en mémoire. | À vérifier à la main avec Firebase. Voir section 9. |
 | US-005 | L'e-mail de confirmation de suppression n'est pas envoyé. | À faire avec l'API. |
 | US-022 | Le nom de l'éditeur, le contact, l'hébergeur et la région de la base sont affichés « à compléter ». | À renseigner avant toute mise en ligne. |
-| EF-C02 | La suppression d'une catégorie par défaut est refusée par le service, mais aucun écran de suppression n'existe et les règles Firestore ne l'interdisent pas côté serveur. | Pas de cas de test pour le moment. La protection côté serveur est à prévoir avec l'API. |
+| EF-C02 | La suppression d'une catégorie par défaut n'est pas proposée et le service la refuse, mais les règles Firestore ne l'interdisent pas côté serveur. | La protection côté serveur est à prévoir avec l'API. |
+| EF-C01 | Pour une catégorie de revenu, le repli est « Autre revenu » et non « Divers », qui est une catégorie de dépense. Les noms de ces deux catégories ne sont plus modifiables, contrairement à EF-C02 pour les catégories par défaut. | Écarts assumés : la catégorie de repli est retrouvée par son nom. |
+| EF-C01 | Les budgets d'une catégorie supprimée sont supprimés, pas transférés : « Divers » peut déjà en avoir un pour le même mois. | Annoncé dans la fenêtre de confirmation. |
+| EF-C01 | L'unicité du nom n'est vérifiée que dans le navigateur. | Contrainte à imposer en base avec l'API. |
+| Général | Les identifiants créés par les services en mémoire pouvaient reprendre ceux du jeu de démonstration. Détecté par les tests de suppression d'une catégorie ; Firebase n'était pas concerné. | Corrigé dans `services/memory/store.ts`. |
 | ENF-C02 | À 320 px, une première correction validée par la mesure laissait le symbole « € » coupé dans la liste, et la fenêtre d'alertes débordait. Détecté sur captures d'écran. | Corrigé ; CT-RESP-01 contrôle l'absence de défilement dans le tableau. La fenêtre d'alertes n'a pas de cas automatisé à 320 px. |
 | Général | La CI est passée au rouge quand l'image GitHub a adopté Chrome 158, que Cypress 16.2.0 ne gérait pas (`* is not a valid URL`). Les contrôles locaux ne pouvaient pas le détecter. | Cypress monté en 16.3.0. |
 
@@ -307,7 +326,7 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 1. Tests d'intégration avec les émulateurs Firebase, tant que Firebase reste le backend.
 2. Étendre les tests unitaires aux services Firebase, aujourd'hui exclus de la couverture.
 3. Tests d'API (PHPUnit) sur le backend Laravel, puis quelques parcours E2E exécutés contre l'API réelle.
-4. Extension à la gestion des catégories et à la modification des budgets.
+4. Extension des tests Cypress à la modification des budgets.
 
 ## 10. Résultats d'exécution
 
@@ -321,3 +340,5 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et CT-A11Y-16 sont rejoués sur plusieurs pages. Après l'ajout des cas CT-DASH et CT-OP-21, la suite compte 81 exécutions pour 70 identifiants (succès en local sur Electron, 07/12/2026). Avec le profil, les documents légaux et les pages d'erreur : 91 exécutions pour 80 identifiants (succès en local sur Electron, 07/12/2026).
 
 Vitest, 07/12/2026, en local : 87 tests sur 87 ; couverture de 87 % des instructions, 78 % des branches, 82 % des fonctions et 90 % des lignes.
+
+Avec les catégories, en local (07/12/2026) : 98 exécutions Cypress pour 87 identifiants, et 102 tests Vitest.
