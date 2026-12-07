@@ -21,6 +21,11 @@ export function getUserData(userId: string): UserData {
   return data
 }
 
+/** Remet les données dans leur état initial entre deux tests unitaires. */
+export function resetData() {
+  dataByUser.clear()
+}
+
 export function deleteUserData(userId: string) {
   getUserData(userId) // lève la même panne simulée que les autres accès
   dataByUser.delete(userId)

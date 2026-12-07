@@ -64,6 +64,13 @@ Pour que ce passage ne touche qu'une seule couche, les composants n'importent ja
 
 ## Tests
 
+Les tests unitaires et de formulaires utilisent [Vitest](https://vitest.dev/guide/) et [Testing Library](https://testing-library.com/docs/react-testing-library/intro/) ; la couverture doit rester d'au moins 60 %.
+
+```bash
+pnpm test           # tests unitaires et de formulaires
+pnpm test:coverage  # avec le rapport de couverture
+```
+
 Les tests de bout en bout utilisent [Cypress](https://docs.cypress.io/). Ils s'exécutent sur des services en mémoire (`src/services/memory/`), sans Firebase. Le plan de test est dans [`docs/tests/plan-de-test.md`](docs/tests/plan-de-test.md).
 
 ```bash
@@ -71,4 +78,4 @@ pnpm e2e        # suite complète en ligne de commande
 pnpm e2e:open   # interface Cypress
 ```
 
-Un workflow GitHub Actions (`.github/workflows/e2e.yml`) lance la suite à chaque pull request vers `main`, et à la demande depuis l'onglet Actions. Les branches d'issue partent de `dev` et y sont fusionnées ; `main` est mise à jour par une pull request depuis `dev`.
+Un workflow GitHub Actions (`.github/workflows/e2e.yml`) lance les deux suites à chaque pull request vers `main`, et à la demande depuis l'onglet Actions. Les branches d'issue partent de `dev` et y sont fusionnées ; `main` est mise à jour par une pull request depuis `dev`.

@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom"
+import { createBrowserRouter, type RouteObject } from "react-router-dom"
 
 import { AuthLayout } from "@/components/layout/AuthLayout"
 import { PrivateLayout } from "@/components/layout/PrivateLayout"
@@ -28,7 +28,8 @@ import { PrivacyPolicyPage } from "@/pages/PrivacyPolicyPage"
 import { EditBudgetPage } from "./features/budgets/pages/EditBudgetPage"
 import { NewBudget } from "./features/budgets/pages/NewBudget"
 
-export const router = createBrowserRouter([
+// Exporté à part pour que les tests montent les mêmes routes avec un routeur en mémoire.
+export const routes: RouteObject[] = [
   {
     errorElement: <ErrorPage />,
     children: [
@@ -82,4 +83,6 @@ export const router = createBrowserRouter([
       { path: "*", element: <NotFoundPage /> },
     ],
   },
-])
+]
+
+export const router = createBrowserRouter(routes)
