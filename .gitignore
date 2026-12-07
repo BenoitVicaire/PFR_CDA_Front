@@ -30,3 +30,6 @@ dist-ssr
 cypress/screenshots
 cypress/videos
 cypress/downloads
+
+# Rapport de couverture Vitest
+coverage

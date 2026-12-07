@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import path from "path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
@@ -7,16 +8,37 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: [
-      // Mode `e2e` : les services Firebase sont remplacés par leur version en mémoire (src/services/memory).
-      ...(mode === "e2e"
+      // Modes `e2e` et `test` (Vitest) : les services Firebase sont remplacés par leur version en mémoire.
+      ...(mode === "e2e" || mode === "test"
         ? [
             {
               find: /^@\/services\/firebase\/(.*)$/,
-              replacement: path.resolve(__dirname, "./src/services/memory/$1"),
+              replacement: path.resolve(import.meta.dirname, "./src/services/memory/$1"),
             },
           ]
         : []),
-      { find: "@", replacement: path.resolve(__dirname, "./src") },
+      { find: "@", replacement: path.resolve(import.meta.dirname, "./src") },
     ],
+  },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./src/test/setup.ts"],
+    include: ["src/**/*.test.{ts,tsx}"],
+    coverage: {
+      include: ["src/**/*.{ts,tsx}"],
+      // Hors mesure (ENF-M02) : composants shadcn générés, accès Firebase (à tester avec les émulateurs),
+      // doublures en mémoire, déclarations de types, point d'entrée et outillage de test.
+      exclude: [
+        "src/components/ui/**",
+        "src/services/firebase/**",
+        "src/services/memory/**",
+        "src/lib/firebase.ts",
+        "src/types/**",
+        "src/main.tsx",
+        "src/test/**",
+        "src/**/*.test.{ts,tsx}",
+      ],
+      thresholds: { statements: 60, branches: 60, functions: 60, lines: 60 },
+    },
   },
 }))
