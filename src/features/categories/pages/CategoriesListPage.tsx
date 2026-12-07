@@ -33,10 +33,7 @@ export function CategoriesListPage() {
           {categories.map((category) => {
             const Icon = CATEGORY_ICONS[category.icon]
             return (
-              <li
-                key={category.id}
-                className="flex items-center gap-3 rounded-md border border-border bg-card p-3"
-              >
+              <li key={category.id} className="flex items-center gap-3 rounded-md border border-border bg-card p-3">
                 <span
                   className="flex size-8 shrink-0 items-center justify-center rounded-full text-white"
                   style={{ backgroundColor: `var(--${category.color})` }}

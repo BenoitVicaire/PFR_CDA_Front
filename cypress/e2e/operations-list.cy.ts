@@ -1,4 +1,3 @@
-
 /** La liste s'ouvre sur le mois en cours : certains cas ont besoin de tout l'historique. */
 function showAllMonths() {
   cy.contains("button", /^\S+ \d{4}$/).click()
@@ -34,7 +33,11 @@ describe("Opérations : consultation (US-009, EF-B03)", () => {
   })
 
   it("CT-OP-22 : affiche des dates françaises et ouvre le détail au clic sur la ligne", () => {
-    cy.get("tbody tr").first().find("a").invoke("text").should("match", /^\d{2}\/\d{2}\/\d{4}$/)
+    cy.get("tbody tr")
+      .first()
+      .find("a")
+      .invoke("text")
+      .should("match", /^\d{2}\/\d{2}\/\d{4}$/)
 
     cy.get("tbody tr").first().find("td").last().click()
 
@@ -80,7 +83,10 @@ describe("Opérations : consultation (US-009, EF-B03)", () => {
     cy.selectOption('[aria-label="Trier les opérations"]', "Montant (décroissant)")
 
     cy.get("tbody tr").first().should("contain", "Salaire du mois")
-    cy.get("tbody tr").first().invoke("text").should("match", /2\s000,00/)
+    cy.get("tbody tr")
+      .first()
+      .invoke("text")
+      .should("match", /2\s000,00/)
   })
 
   it("CT-OP-16 : pagine la liste par 25 opérations", () => {

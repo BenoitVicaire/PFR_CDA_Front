@@ -20,19 +20,23 @@ describe("Dashboard (US-017, EF-F01)", () => {
   })
 
   it("CT-DASH-03 : liste les dernières opérations réelles et ouvre leur détail", () => {
-    cy.contains("h2", "Dernières opérations").parent().within(() => {
-      cy.get("li").should("have.length", 2)
-      cy.get("li").first().should("contain", "Loyer")
-      cy.contains("a", "Loyer").click()
-    })
+    cy.contains("h2", "Dernières opérations")
+      .parent()
+      .within(() => {
+        cy.get("li").should("have.length", 2)
+        cy.get("li").first().should("contain", "Loyer")
+        cy.contains("a", "Loyer").click()
+      })
     cy.location("pathname").should("eq", "/operations/op-seed-rent-current")
   })
 
   it("CT-DASH-04 : affiche la progression des budgets du mois", () => {
-    cy.contains("h2", "Progression des budgets").parent().within(() => {
-      cy.get("li").should("have.length", 1).and("contain", "Alimentation").and("contain", "0 %")
-      cy.contains("Dans le budget").should("be.visible")
-    })
+    cy.contains("h2", "Progression des budgets")
+      .parent()
+      .within(() => {
+        cy.get("li").should("have.length", 1).and("contain", "Alimentation").and("contain", "0 %")
+        cy.contains("Dans le budget").should("be.visible")
+      })
 
     cy.get('button[aria-label="Mois précédent"]').click()
     cy.contains("Aucun budget pour ce mois.").should("be.visible")
@@ -52,17 +56,27 @@ describe("Dashboard (US-017, EF-F01)", () => {
   })
 
   it("CT-DASH-06 : donne les dépenses des 12 derniers mois en texte", () => {
-    cy.get("table caption").contains("Dépenses par mois").parent().find("tbody tr").should("have.length", 12)
-      .last().should("contain", "800,00")
+    cy.get("table caption")
+      .contains("Dépenses par mois")
+      .parent()
+      .find("tbody tr")
+      .should("have.length", 12)
+      .last()
+      .should("contain", "800,00")
   })
 
   it("CT-DASH-01 : change de mois et recalcule les totaux", () => {
-    cy.contains("p", /^Revenus$/).next().should("contain", "000,00")
+    cy.contains("p", /^Revenus$/)
+      .next()
+      .should("contain", "000,00")
     cy.get('button[aria-label="Mois suivant"]').should("be.disabled")
 
     cy.get('button[aria-label="Mois précédent"]').click()
 
-    cy.contains("p", /^Revenus$/).next().should("contain", "0,00").and("not.contain", "000,00")
+    cy.contains("p", /^Revenus$/)
+      .next()
+      .should("contain", "0,00")
+      .and("not.contain", "000,00")
     cy.get('button[aria-label="Mois suivant"]').should("be.enabled")
   })
 })

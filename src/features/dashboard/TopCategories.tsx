@@ -25,7 +25,11 @@ export function TopCategories({ operations, month, categoryById }: TopCategories
           {top.map(({ categoryId, name, color, cents, percent }) => (
             <li key={categoryId} className="flex flex-col gap-1">
               <div className="flex items-center gap-2 text-sm">
-                <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
+                <span
+                  className="size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: color }}
+                  aria-hidden="true"
+                />
                 <span className="min-w-0 flex-1 truncate text-primary">{name}</span>
                 <span className="text-muted-foreground">{formatCents(cents)}</span>
                 <span className="w-12 text-right font-semibold text-primary">{percent} %</span>

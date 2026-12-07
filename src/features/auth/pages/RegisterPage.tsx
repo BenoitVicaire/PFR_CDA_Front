@@ -51,7 +51,9 @@ export function RegisterPage() {
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-full">
           <FieldGroup className="gap-4">
             <Field data-invalid={!!errors.email}>
-              <FieldLabel htmlFor="email" className="text-primary">Email</FieldLabel>
+              <FieldLabel htmlFor="email" className="text-primary">
+                Email
+              </FieldLabel>
               <InputGroup>
                 <InputGroupAddon>
                   <Mail />
@@ -69,7 +71,9 @@ export function RegisterPage() {
             </Field>
 
             <Field data-invalid={!!errors.password}>
-              <FieldLabel htmlFor="password" className="text-primary">Mot de passe</FieldLabel>
+              <FieldLabel htmlFor="password" className="text-primary">
+                Mot de passe
+              </FieldLabel>
               <InputGroup>
                 <InputGroupInput
                   id="password"
@@ -97,7 +101,9 @@ export function RegisterPage() {
             </Field>
 
             <Field data-invalid={!!errors.confirmPassword}>
-              <FieldLabel htmlFor="confirmPassword" className="text-primary">Confirmer le mot de passe</FieldLabel>
+              <FieldLabel htmlFor="confirmPassword" className="text-primary">
+                Confirmer le mot de passe
+              </FieldLabel>
               <InputGroup>
                 <InputGroupInput
                   id="confirmPassword"
@@ -135,8 +141,7 @@ export function RegisterPage() {
                   )}
                 />
                 <span>
-                  J'accepte les{" "}
-                  {/* Nouvel onglet : lire un document ne vide pas le formulaire. */}
+                  J'accepte les {/* Nouvel onglet : lire un document ne vide pas le formulaire. */}
                   <Link to="/mentions-legales" target="_blank" className="underline">
                     mentions légales
                   </Link>{" "}

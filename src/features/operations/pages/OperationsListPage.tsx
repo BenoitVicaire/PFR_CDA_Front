@@ -72,13 +72,15 @@ export function OperationsListPage() {
   }
 
   const filtered = useMemo(() => {
-    return operations
-      .filter((operation) => !operation.deletedAt)
-      .filter((operation) => typeFilter === "all" || operation.type === typeFilter)
-      .filter((operation) => categoryFilter === "all" || operation.categoryId === categoryFilter)
-      .filter((operation) => !monthFilter || operation.date.startsWith(monthFilter))
-      // US-010 : la recherche porte sur le libellé et se cumule avec les filtres.
-      .filter((operation) => !search.trim() || findMatch(operation.label ?? "", search) !== null)
+    return (
+      operations
+        .filter((operation) => !operation.deletedAt)
+        .filter((operation) => typeFilter === "all" || operation.type === typeFilter)
+        .filter((operation) => categoryFilter === "all" || operation.categoryId === categoryFilter)
+        .filter((operation) => !monthFilter || operation.date.startsWith(monthFilter))
+        // US-010 : la recherche porte sur le libellé et se cumule avec les filtres.
+        .filter((operation) => !search.trim() || findMatch(operation.label ?? "", search) !== null)
+    )
   }, [operations, typeFilter, categoryFilter, monthFilter, search])
 
   const sorted = useMemo(() => {
@@ -116,8 +118,8 @@ export function OperationsListPage() {
     <div className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-3xl font-bold text-primary text-center">Opérations</h1>
 
-			{/* Option de tri et de recherche */}
-		{/* Types */}
+      {/* Option de tri et de recherche */}
+      {/* Types */}
       <div className="mt-6 flex flex-wrap items-end gap-3">
         <InputGroup className="w-full bg-card">
           <InputGroupAddon>
@@ -132,7 +134,9 @@ export function OperationsListPage() {
           />
         </InputGroup>
         <Select value={typeFilter} onValueChange={(value) => updateTypeFilter(value as typeof typeFilter)}>
-          <SelectTrigger aria-label="Filtrer par type"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Filtrer par type">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous types</SelectItem>
             <SelectItem value="income">Revenus</SelectItem>
@@ -140,9 +144,11 @@ export function OperationsListPage() {
           </SelectContent>
         </Select>
 
-		{/* Catégories */}
+        {/* Catégories */}
         <Select value={categoryFilter} onValueChange={updateCategoryFilter}>
-          <SelectTrigger aria-label="Filtrer par catégorie"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Filtrer par catégorie">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Toutes catégories</SelectItem>
             {categories.map((category) => (
@@ -153,12 +159,14 @@ export function OperationsListPage() {
           </SelectContent>
         </Select>
 
-		{/* Mois */}
+        {/* Mois */}
         <MonthPicker value={monthFilter} onChange={updateMonthFilter} />
 
-		{/* Date */}
+        {/* Date */}
         <Select value={sort} onValueChange={(value) => setSort(value as SortOption)}>
-          <SelectTrigger aria-label="Trier les opérations"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Trier les opérations">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="date-desc">Date (récent → ancien)</SelectItem>
             <SelectItem value="date-asc">Date (ancien → récent)</SelectItem>
@@ -167,7 +175,7 @@ export function OperationsListPage() {
           </SelectContent>
         </Select>
 
-		{/* Bouton ajouter */}
+        {/* Bouton ajouter */}
         <Button asChild className="ml-auto">
           <Link to="/operations/new">Ajouter</Link>
         </Button>
@@ -221,7 +229,9 @@ export function OperationsListPage() {
                     <TableCell className="hidden font-medium text-primary sm:table-cell">
                       {categoryById.get(operation.categoryId)?.name ?? "—"}
                     </TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">{operation.label ? <Highlight text={operation.label} query={search} /> : "—"}</TableCell>
+                    <TableCell className="hidden text-muted-foreground sm:table-cell">
+                      {operation.label ? <Highlight text={operation.label} query={search} /> : "—"}
+                    </TableCell>
                     <TableCell
                       className={`text-right font-semibold ${operation.type === "income" ? "text-success" : "text-destructive"}`}
                     >

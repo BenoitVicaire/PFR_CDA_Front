@@ -25,7 +25,7 @@ export const operationSchema = z.object({
     .min(1, "Date requise")
     .refine(
       (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= MIN_DATE && value <= MAX_DATE,
-      "La date doit être à 5 ans près d'aujourd'hui"
+      "La date doit être à 5 ans près d'aujourd'hui",
     ),
   categoryId: z.string().min(1, "Catégorie requise"),
   label: z.string().max(200, "200 caractères maximum").optional(),
