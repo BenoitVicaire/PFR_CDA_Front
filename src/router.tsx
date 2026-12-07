@@ -14,6 +14,7 @@ import { ProfilePage } from "@/features/account/pages/ProfilePage"
 import { SettingsPage } from "@/features/account/pages/SettingsPage"
 import { BudgetsListPage } from "@/features/budgets/pages/BudgetsListPage"
 import { CategoriesListPage } from "@/features/categories/pages/CategoriesListPage"
+import { EditCategoryPage } from "@/features/categories/pages/EditCategoryPage"
 import { NewCategoryPage } from "@/features/categories/pages/NewCategoryPage"
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage"
 import { StatisticsPage } from "@/features/dashboard/pages/StatisticsPage"
@@ -68,6 +69,7 @@ export const routes: RouteObject[] = [
               { path: "/operations/:id", element: <OperationDetailPage /> },
               { path: "/categories", element: <CategoriesListPage /> },
               { path: "/categories/nouvelle", element: <NewCategoryPage /> },
+              { path: "/categories/:id/modifier", element: <EditCategoryPage /> },
               { path: "/budgets", element: <BudgetsListPage /> },
               { path: "/budgets/new", element: <NewBudget /> },
               { path: "/budgets/:id/edit", element: <EditBudgetPage /> },
