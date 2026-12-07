@@ -7,6 +7,7 @@ import { DuplicateCategoryError } from "@/features/categories/errors"
 import type { CategoryFormValues } from "@/features/categories/schemas"
 import { useAuth } from "@/hooks/useAuth"
 import { firebaseCategoryService } from "@/services/firebase/category.service"
+import { toast } from "sonner"
 
 /** US-012, EF-C01 : création d'une catégorie personnalisée. */
 export function NewCategoryPage() {
@@ -19,6 +20,7 @@ export function NewCategoryPage() {
     const categories = await firebaseCategoryService.list(user.id)
     if (isNameTaken(categories, values.name)) throw new DuplicateCategoryError()
     await firebaseCategoryService.create(user.id, { ...values, isDefault: false })
+    toast.success("Catégorie créée.")
     navigate("/categories")
   }
 

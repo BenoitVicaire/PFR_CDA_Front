@@ -14,6 +14,7 @@ import { OverBudgetAlert } from "../OverBudgetAlert";
 import type { Budget } from "@/types/budget";
 import { firebaseBudgetService } from "@/services/firebase/budget.service";
 import { CarryOverBudgets } from "../CarryOverBudgets";
+import { PageSkeleton } from "@/components/PageSkeleton"
 
 export function BudgetsListPage() {
 	const { user } = useAuth()
@@ -80,7 +81,7 @@ export function BudgetsListPage() {
 			) : null}
 
 			{loading ? (
-				<p className="mt-6 text-muted-foreground">Chargement…</p>
+				<PageSkeleton className="mt-6" />
 			) : error || categoriesError ? (
 				<div className="mt-6">
 					<LoadError message={error ?? categoriesError!} />

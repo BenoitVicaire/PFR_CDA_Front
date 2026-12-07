@@ -10,6 +10,8 @@ import type { CategoryFormValues } from "@/features/categories/schemas"
 import { useAuth } from "@/hooks/useAuth"
 import { useCategories } from "@/hooks/useCategories"
 import { firebaseCategoryService } from "@/services/firebase/category.service"
+import { PageSkeleton } from "@/components/PageSkeleton"
+import { toast } from "sonner"
 
 /** US-013, EF-C01 : modification. Les catégories par défaut sont aussi personnalisables (EF-C02). */
 export function EditCategoryPage() {
@@ -29,13 +31,14 @@ export function EditCategoryPage() {
       icon: values.icon,
       color: values.color,
     })
+    toast.success("Catégorie modifiée.")
     navigate("/categories")
   }
 
   return (
     <CategoryCard title="Modifier la catégorie">
       {loading ? (
-        <p className="text-muted-foreground">Chargement…</p>
+        <PageSkeleton />
       ) : error ? (
         <LoadError message={error} />
       ) : !category ? (

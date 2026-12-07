@@ -20,6 +20,8 @@ import type { OperationFormValues } from "@/features/operations/schemas"
 import { useAuth } from "@/hooks/useAuth"
 import { firebaseOperationService } from "@/services/firebase/operation.service"
 import type { Operation } from "@/types"
+import { PageSkeleton } from "@/components/PageSkeleton"
+import { toast } from "sonner"
 
 export function OperationDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -48,6 +50,7 @@ export function OperationDetailPage() {
       categoryId: values.categoryId,
       label: values.label || null,
     })
+    toast.success("Opération modifiée.")
     navigate("/operations")
   }
 
@@ -56,6 +59,7 @@ export function OperationDetailPage() {
     setDeleteError(null)
     try {
       await firebaseOperationService.softDelete(user.id, id)
+      toast.success("Opération supprimée.")
       navigate("/operations")
     } catch {
       setDeleteError("La suppression a échoué, réessayez.")
@@ -73,7 +77,7 @@ export function OperationDetailPage() {
         </div>
 
         {loading ? (
-          <p className="text-muted-foreground">Chargement…</p>
+          <PageSkeleton />
         ) : loadError ? (
           <LoadError message={loadError} />
         ) : !operation ? (

@@ -2,8 +2,8 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 
 import { LoadError } from "@/components/LoadError"
+import { PageSkeleton } from "@/components/PageSkeleton"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import { BalanceHistory } from "@/features/dashboard/BalanceHistory"
 import { TopCategories } from "@/features/dashboard/TopCategories"
 import { useAuth } from "@/hooks/useAuth"
@@ -34,7 +34,7 @@ export function StatisticsPage() {
     <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-3">
       <h1 className="text-center text-2xl font-bold text-primary">Statistiques</h1>
       {loading || categoriesLoading ? (
-        <Spinner className="size-6 text-primary" />
+        <PageSkeleton rows={4} />
       ) : error || categoriesError ? (
         <LoadError message={error ?? categoriesError!} />
       ) : !operations.some((operation) => !operation.deletedAt) ? (
