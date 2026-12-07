@@ -1,5 +1,6 @@
-import { FirebaseError } from "firebase/app"
 import { describe, expect, it } from "vitest"
+
+import { AuthError } from "@/services/auth-service"
 
 import { toAuthErrorMessage } from "./auth-errors"
 import { getRedirectPath } from "./redirect"
@@ -50,15 +51,15 @@ describe("getRedirectPath (EF-A02)", () => {
 
 describe("toAuthErrorMessage", () => {
   it.each([
-    ["auth/email-already-in-use", "register", "Cette adresse email est déjà utilisée."],
-    ["auth/invalid-email", "register", "Adresse email invalide."],
-    ["auth/weak-password", "register", "Mot de passe trop faible."],
-    ["auth/too-many-requests", "login", "Trop de tentatives. Réessayez dans quelques minutes."],
-    ["auth/invalid-credential", "login", "Email ou mot de passe incorrect."],
-    ["auth/wrong-password", "delete-account", "Mot de passe incorrect."],
-    ["auth/user-not-found", "register", "Une erreur est survenue."],
+    ["email-already-in-use", "register", "Cette adresse email est déjà utilisée."],
+    ["invalid-email", "register", "Adresse email invalide."],
+    ["weak-password", "register", "Mot de passe trop faible."],
+    ["too-many-requests", "login", "Trop de tentatives. Réessayez dans quelques minutes."],
+    ["invalid-credential", "login", "Email ou mot de passe incorrect."],
+    ["invalid-credential", "delete-account", "Mot de passe incorrect."],
+    ["user-not-found", "register", "Une erreur est survenue."],
   ] as const)("%s (%s)", (code, context, message) => {
-    expect(toAuthErrorMessage(new FirebaseError(code, code), context)).toBe(message)
+    expect(toAuthErrorMessage(new AuthError(code), context)).toBe(message)
   })
 
   it("reste générique pour une erreur inconnue", () => {

@@ -4,10 +4,9 @@ import { getUserData, nextId } from "./store"
 
 /**
  * Implémentation en mémoire de {@link OperationService}, utilisée par les tests de bout en bout.
- * Exportée sous le nom `firebaseOperationService` : l'alias Vite du mode `e2e` substitue ce module
- * à `services/firebase/operation.service`, les composants restent inchangés.
+ * Les composants restent inchangés : en mode `e2e`, `@/services` désigne cette version.
  */
-export const firebaseOperationService: OperationService = {
+export const memoryOperationService: OperationService = {
   async list(userId) {
     return structuredClone(getUserData(userId).operations)
   },

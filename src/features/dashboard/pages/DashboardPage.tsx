@@ -17,8 +17,7 @@ import { isActive } from "@/features/operations/operation-utils"
 import { useAuth } from "@/hooks/useAuth"
 import { useCategories } from "@/hooks/useCategories"
 import { shiftMonth, toLocalMonth } from "@/lib/date"
-import { firebaseBudgetService } from "@/services/firebase/budget.service"
-import { firebaseOperationService } from "@/services/firebase/operation.service"
+import { budgetService, operationService } from "@/services"
 import type { Budget, Operation } from "@/types"
 
 export function DashboardPage() {
@@ -34,7 +33,7 @@ export function DashboardPage() {
   // Tout est lu une fois : changer de mois ne relance aucune requête.
   useEffect(() => {
     if (!user) return
-    Promise.all([firebaseOperationService.list(user.id), firebaseBudgetService.list(user.id)])
+    Promise.all([operationService.list(user.id), budgetService.list(user.id)])
       .then(([operationList, budgetList]) => {
         setOperations(operationList)
         setBudgets(budgetList)

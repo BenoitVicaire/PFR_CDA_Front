@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button"
 import { OperationForm } from "@/features/operations/OperationForm"
 import type { OperationFormValues } from "@/features/operations/schemas"
 import { useAuth } from "@/hooks/useAuth"
-import { firebaseOperationService } from "@/services/firebase/operation.service"
+import { operationService } from "@/services"
 import type { Operation } from "@/types"
 import { PageSkeleton } from "@/components/PageSkeleton"
 import { toast } from "sonner"
@@ -34,7 +34,7 @@ export function OperationDetailPage() {
 
   useEffect(() => {
     if (!user || !id) return
-    firebaseOperationService
+    operationService
       .get(user.id, id)
       .then(setOperation)
       .catch(() => setLoadError("Impossible de charger cette opération."))
@@ -43,7 +43,7 @@ export function OperationDetailPage() {
 
   async function handleSubmit(values: OperationFormValues) {
     if (!user || !id) return
-    await firebaseOperationService.update(user.id, id, {
+    await operationService.update(user.id, id, {
       type: values.type,
       amountCents: Math.round(values.amount * 100),
       date: values.date,
@@ -58,7 +58,7 @@ export function OperationDetailPage() {
     if (!user || !id) return
     setDeleteError(null)
     try {
-      await firebaseOperationService.softDelete(user.id, id)
+      await operationService.softDelete(user.id, id)
       toast.success("Opération supprimée.")
       navigate("/operations")
     } catch {

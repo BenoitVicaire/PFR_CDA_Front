@@ -9,7 +9,7 @@ import { DuplicateCategoryError } from "@/features/categories/errors"
 import type { CategoryFormValues } from "@/features/categories/schemas"
 import { useAuth } from "@/hooks/useAuth"
 import { useCategories } from "@/hooks/useCategories"
-import { firebaseCategoryService } from "@/services/firebase/category.service"
+import { categoryService } from "@/services"
 import { PageSkeleton } from "@/components/PageSkeleton"
 import { toast } from "sonner"
 
@@ -26,7 +26,7 @@ export function EditCategoryPage() {
     if (!user || !category) return
     if (isNameTaken(categories, values.name, category.id)) throw new DuplicateCategoryError()
     // Le type n'est pas modifiable : on ne l'envoie pas.
-    await firebaseCategoryService.update(user.id, category.id, {
+    await categoryService.update(user.id, category.id, {
       name: values.name,
       icon: values.icon,
       color: values.color,

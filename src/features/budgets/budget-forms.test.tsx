@@ -2,12 +2,11 @@ import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { toLocalMonth } from "@/lib/date"
-import { firebaseBudgetService } from "@/services/memory/budget.service"
-import { firebaseOperationService } from "@/services/memory/operation.service"
+import { budgetService, operationService } from "@/services"
 import { DEMO_USER } from "@/services/memory/seed"
 import { renderApp, selectOption } from "@/test/render-app"
 
-const budgets = () => firebaseBudgetService.list(DEMO_USER.id)
+const budgets = () => budgetService.list(DEMO_USER.id)
 
 describe("création d'un budget (US-014, EF-D01)", () => {
   it("enregistre le plafond en centimes pour le mois en cours", async () => {
@@ -76,7 +75,7 @@ describe("modification et suppression d'un budget (US-015)", () => {
 describe("liste des budgets (US-016, EF-E01)", () => {
   it("signale un dépassement avec le détail", async () => {
     const [budget] = await budgets()
-    await firebaseOperationService.create(DEMO_USER.id, {
+    await operationService.create(DEMO_USER.id, {
       type: "expense",
       amountCents: 12000,
       date: `${toLocalMonth()}-01`,

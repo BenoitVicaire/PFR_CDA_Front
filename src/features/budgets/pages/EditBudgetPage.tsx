@@ -2,7 +2,7 @@ import { X } from "lucide-react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { BudgetForm } from "@/features/budgets/BudgetForm"
 import { useCategories } from "@/hooks/useCategories"
-import { firebaseBudgetService } from "@/services/firebase/budget.service"
+import { budgetService } from "@/services"
 import { useAuth } from "@/hooks/useAuth"
 import { useEffect, useState } from "react"
 import type { Budget } from "@/types"
@@ -40,7 +40,7 @@ export function EditBudgetPage() {
 
   useEffect(() => {
     if (!user || !budgetId) return
-    firebaseBudgetService
+    budgetService
       .get(user.id, budgetId)
       .then(setBudget)
       .catch(() => setLoadError("Impossible de charger ce budget."))
@@ -49,7 +49,7 @@ export function EditBudgetPage() {
 
   async function handleSubmit(values: BudgetFormValues) {
     if (!user || !budgetId) return
-    await firebaseBudgetService.update(user.id, budgetId, {
+    await budgetService.update(user.id, budgetId, {
       capCents: Math.round(values.amount * 100),
     })
     toast.success("Budget modifié.")
@@ -60,7 +60,7 @@ export function EditBudgetPage() {
     if (!user || !budgetId) return
     setDeleteError(null)
     try {
-      await firebaseBudgetService.delete(user.id, budgetId)
+      await budgetService.delete(user.id, budgetId)
       toast.success("Budget supprimé.")
       navigate("/budgets")
     } catch {

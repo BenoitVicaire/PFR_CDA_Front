@@ -1,9 +1,7 @@
 import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { firebaseBudgetService } from "@/services/memory/budget.service"
-import { firebaseCategoryService } from "@/services/memory/category.service"
-import { firebaseOperationService } from "@/services/memory/operation.service"
+import { budgetService, categoryService, operationService } from "@/services"
 import { createDefaultCategories, DEMO_USER } from "@/services/memory/seed"
 import { breakServices, renderApp } from "@/test/render-app"
 
@@ -12,12 +10,12 @@ import { CATEGORY_ICON_OPTIONS } from "./category-icons"
 import { getFallbackCategory, isNameTaken } from "./category-utils"
 import { categorySchema } from "./schemas"
 
-const categories = () => firebaseCategoryService.list(DEMO_USER.id)
+const categories = () => categoryService.list(DEMO_USER.id)
 const byName = async (name: string) => (await categories()).find((category) => category.name === name)
 
 /** Crée une catégorie personnalisée « Escalade » avec une dépense et un budget. */
 async function createUsedCategory() {
-  await firebaseCategoryService.create(DEMO_USER.id, {
+  await categoryService.create(DEMO_USER.id, {
     name: "Escalade",
     type: "expense",
     icon: "dumbbell",
@@ -25,14 +23,14 @@ async function createUsedCategory() {
     isDefault: false,
   })
   const category = (await byName("Escalade"))!
-  await firebaseOperationService.create(DEMO_USER.id, {
+  await operationService.create(DEMO_USER.id, {
     type: "expense",
     amountCents: 3000,
     date: "2026-03-10",
     label: "Cotisation",
     categoryId: category.id,
   })
-  await firebaseBudgetService.create(DEMO_USER.id, { categoryId: category.id, month: "2026-03", capCents: 5000 })
+  await budgetService.create(DEMO_USER.id, { categoryId: category.id, month: "2026-03", capCents: 5000 })
   return category
 }
 
@@ -123,9 +121,9 @@ describe("modification et suppression (US-013)", () => {
 
     await screen.findByRole("heading", { name: "Catégories" })
     const fallback = (await byName("Divers"))!
-    const operations = await firebaseOperationService.list(DEMO_USER.id)
+    const operations = await operationService.list(DEMO_USER.id)
     expect(operations.find((item) => item.label === "Cotisation")?.categoryId).toBe(fallback.id)
-    expect(await firebaseBudgetService.list(DEMO_USER.id, "2026-03")).toHaveLength(0)
+    expect(await budgetService.list(DEMO_USER.id, "2026-03")).toHaveLength(0)
     expect(await byName("Escalade")).toBeUndefined()
   })
 
@@ -143,7 +141,7 @@ describe("modification et suppression (US-013)", () => {
   it("refuse au niveau du service la suppression d'une catégorie par défaut (EF-C02)", async () => {
     const [first, second] = await categories()
 
-    await expect(firebaseCategoryService.delete(DEMO_USER.id, first.id, second.id)).rejects.toThrow(/par défaut/)
+    await expect(categoryService.delete(DEMO_USER.id, first.id, second.id)).rejects.toThrow(/par défaut/)
   })
 
   it("annonce une catégorie introuvable", async () => {

@@ -8,12 +8,11 @@ import { Link } from "react-router-dom"
 import { BudgetElement } from "@/features/budgets/BudgetElement"
 import { useAuth } from "@/hooks/useAuth"
 import { formatMonth, toLocalMonth } from "@/lib/date"
-import { firebaseOperationService } from "@/services/firebase/operation.service"
+import { budgetService, operationService } from "@/services"
 import type { Operation } from "@/types"
 import { getSpentCents, groupBudgetsByAlert } from "@/features/budgets/budget-utils"
 import { OverBudgetAlert } from "@/features/budgets/OverBudgetAlert"
 import type { Budget } from "@/types"
-import { firebaseBudgetService } from "@/services/firebase/budget.service"
 import { CarryOverBudgets } from "@/features/budgets/CarryOverBudgets"
 import { PageSkeleton } from "@/components/PageSkeleton"
 
@@ -32,12 +31,12 @@ export function BudgetsListPage() {
   const budgets = monthFilter ? allBudgets.filter((b) => b.month === monthFilter) : allBudgets
 
   async function reloadBudgets() {
-    if (user) setAllBudgets(await firebaseBudgetService.list(user.id))
+    if (user) setAllBudgets(await budgetService.list(user.id))
   }
 
   useEffect(() => {
     if (!user) return
-    Promise.all([firebaseOperationService.list(user.id), firebaseBudgetService.list(user.id)])
+    Promise.all([operationService.list(user.id), budgetService.list(user.id)])
       .then(([operation, budget]) => {
         setOperations(operation)
         setAllBudgets(budget)

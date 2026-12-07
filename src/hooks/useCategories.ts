@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 
 import { useAuth } from "@/hooks/useAuth"
-import { firebaseCategoryService } from "@/services/firebase/category.service"
+import { categoryService } from "@/services"
 import type { Category } from "@/types"
 
 /**
@@ -19,7 +19,7 @@ export function useCategories() {
 
   useEffect(() => {
     if (!user) return
-    firebaseCategoryService
+    categoryService
       .list(user.id)
       .then((result) => {
         setCategories(result)

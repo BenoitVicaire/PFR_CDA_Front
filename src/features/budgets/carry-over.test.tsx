@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { formatMonth, shiftMonth, toLocalMonth } from "@/lib/date"
-import { firebaseBudgetService } from "@/services/memory/budget.service"
+import { budgetService } from "@/services"
 import { DEMO_USER } from "@/services/memory/seed"
 import { breakServices, renderApp } from "@/test/render-app"
 import { budget } from "@/test/factories"
@@ -31,12 +31,11 @@ describe("planCarryOver (US-015, EF-D02)", () => {
 describe("reconduction depuis la liste des budgets", () => {
   const previousMonth = shiftMonth(toLocalMonth(), -1)
   const buttonName = `Reconduire de ${formatMonth(previousMonth)}`
-  const currentCaps = async () =>
-    (await firebaseBudgetService.list(DEMO_USER.id, toLocalMonth())).map((item) => item.capCents)
+  const currentCaps = async () => (await budgetService.list(DEMO_USER.id, toLocalMonth())).map((item) => item.capCents)
 
   async function openWithPreviousBudget() {
-    const [current] = await firebaseBudgetService.list(DEMO_USER.id)
-    await firebaseBudgetService.create(DEMO_USER.id, { ...current, month: previousMonth, capCents: 30000 })
+    const [current] = await budgetService.list(DEMO_USER.id)
+    await budgetService.create(DEMO_USER.id, { ...current, month: previousMonth, capCents: 30000 })
     return renderApp("/budgets")
   }
 

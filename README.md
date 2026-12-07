@@ -52,7 +52,7 @@ pnpm format   # formatage Prettier (pnpm format:check pour vérifier seulement)
 src/
   components/    # composants réutilisables (components/ui = shadcn)
   features/      # un dossier par domaine : operations, budgets, categories, dashboard, auth
-  services/      # accès aux données (interfaces) ; services/firebase = implémentation actuelle
+  services/      # accès aux données : index.ts (point d'entrée), interfaces, firebase/ (actuel), memory/ (tests)
   types/         # types métier partagés
   hooks/  lib/   # hooks et utilitaires
 ```
@@ -65,7 +65,9 @@ La suppression d'une **opération** est logique (`deletedAt`, EF-B02) : c'est un
 
 Le backend actuel est **Firebase**. Il sera remplacé par une **[API Laravel](https://laravel.com/docs)** dans une seconde phase.
 
-Pour que ce passage ne touche qu'une seule couche, les composants n'importent jamais le SDK Firebase : tout accès aux données passe par les interfaces de `src/services/`. Migrer vers Laravel revient à écrire de nouvelles implémentations de ces services, sans réécrire les écrans.
+Pour que ce passage ne touche qu'une seule couche, les composants n'importent jamais le SDK Firebase : tout accès aux données passe par les interfaces de `src/services/`. Les écrans importent les services depuis un point d'entrée unique, `src/services/index.ts` (`import { budgetService } from "@/services"`) ; une règle ESLint interdit de le contourner. Migrer vers Laravel revient à écrire de nouvelles implémentations de ces services et à les désigner dans ce fichier, sans réécrire les écrans.
+
+Les erreurs d'authentification suivent le même principe : chaque implémentation les traduit en `AuthError`, avec des codes propres à l'application.
 
 ## Tests
 

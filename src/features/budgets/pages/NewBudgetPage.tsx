@@ -2,7 +2,7 @@ import { X } from "lucide-react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { BudgetForm } from "@/features/budgets/BudgetForm"
 import { useAuth } from "@/hooks/useAuth"
-import { firebaseBudgetService } from "@/services/firebase/budget.service"
+import { budgetService } from "@/services"
 import type { BudgetFormValues } from "@/features/budgets/schemas"
 import { DuplicateBudgetError } from "@/features/budgets/errors"
 import { toast } from "sonner"
@@ -16,11 +16,11 @@ export function NewBudgetPage() {
   async function handleSubmit(values: BudgetFormValues) {
     if (!user) return
     // Vérification côté client ; l'API Laravel devra aussi l'imposer (contrainte unique en base).
-    const monthBudgets = await firebaseBudgetService.list(user.id, values.month)
+    const monthBudgets = await budgetService.list(user.id, values.month)
     if (monthBudgets.some((budget) => budget.categoryId === values.categoryId)) {
       throw new DuplicateBudgetError()
     }
-    await firebaseBudgetService.create(user.id, {
+    await budgetService.create(user.id, {
       categoryId: values.categoryId,
       month: values.month,
       capCents: Math.round(values.amount * 100),

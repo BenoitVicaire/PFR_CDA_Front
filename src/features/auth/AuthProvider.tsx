@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 
-import { firebaseAuthService } from "@/services/firebase/auth.service"
+import { authService } from "@/services"
 import type { User } from "@/types"
 
 import { AuthContext, type AuthContextValue } from "./auth-context"
@@ -12,7 +12,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accountDeleted, setAccountDeleted] = useState(false)
 
   useEffect(() => {
-    return firebaseAuthService.onAuthStateChanged((nextUser) => {
+    return authService.onAuthStateChanged((nextUser) => {
       setUser(nextUser)
       setLoading(false)
       if (nextUser) setAccountDeleted(false)
@@ -23,14 +23,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRegistering(true)
     try {
       // onAuthStateChanged ne se redéclenche pas quand le nom est ajouté : on le reprend ici.
-      setUser(await firebaseAuthService.register(email, password, displayName))
+      setUser(await authService.register(email, password, displayName))
     } finally {
       setRegistering(false)
     }
   }
 
   async function updateDisplayName(displayName: string) {
-    await firebaseAuthService.updateDisplayName(displayName)
+    await authService.updateDisplayName(displayName)
     // onAuthStateChanged ne signale pas un changement de nom : l'interface est mise à jour ici (EF-A03).
     setUser((current) => (current ? { ...current, displayName } : current))
   }
@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Posé avant l'appel : la session se ferme pendant celui-ci, et RequireAuth doit déjà le savoir.
     setAccountDeleted(true)
     try {
-      await firebaseAuthService.deleteAccount(password)
+      await authService.deleteAccount(password)
     } catch (error) {
       setAccountDeleted(false)
       throw error
@@ -52,11 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     loading,
     registering,
-    login: firebaseAuthService.login,
+    login: authService.login,
     register,
-    logout: firebaseAuthService.logout,
+    logout: authService.logout,
     updateDisplayName,
-    sendPasswordReset: firebaseAuthService.sendPasswordReset,
+    sendPasswordReset: authService.sendPasswordReset,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

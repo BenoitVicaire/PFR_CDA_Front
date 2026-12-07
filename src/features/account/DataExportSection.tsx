@@ -6,9 +6,7 @@ import { buildDataExport } from "@/features/account/data-export"
 import { useAuth } from "@/hooks/useAuth"
 import { toLocalDate } from "@/lib/date"
 import { downloadJson } from "@/lib/download"
-import { firebaseBudgetService } from "@/services/firebase/budget.service"
-import { firebaseCategoryService } from "@/services/firebase/category.service"
-import { firebaseOperationService } from "@/services/firebase/operation.service"
+import { budgetService, categoryService, operationService } from "@/services"
 
 export function DataExportSection() {
   const { user } = useAuth()
@@ -21,9 +19,9 @@ export function DataExportSection() {
     setFailed(false)
     try {
       const [categories, operations, budgets] = await Promise.all([
-        firebaseCategoryService.list(user.id),
-        firebaseOperationService.list(user.id),
-        firebaseBudgetService.list(user.id),
+        categoryService.list(user.id),
+        operationService.list(user.id),
+        budgetService.list(user.id),
       ])
       downloadJson(
         `budget-perso-export-${toLocalDate()}.json`,

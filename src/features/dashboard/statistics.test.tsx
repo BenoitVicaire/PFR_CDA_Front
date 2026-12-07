@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { formatMonth, toLocalMonth } from "@/lib/date"
-import { firebaseOperationService } from "@/services/memory/operation.service"
+import { operationService } from "@/services"
 import { DEMO_USER } from "@/services/memory/seed"
 import { breakServices, renderApp } from "@/test/render-app"
 import { operation } from "@/test/factories"
@@ -43,7 +43,7 @@ describe("page Statistiques", () => {
   it("classe les 5 plus grosses catégories du mois (US-020, EF-F04)", async () => {
     // Six catégories de dépenses en plus du loyer : la plus petite sort du classement.
     for (let index = 1; index <= 6; index++) {
-      await firebaseOperationService.create(DEMO_USER.id, {
+      await operationService.create(DEMO_USER.id, {
         type: "expense",
         amountCents: index * 1000,
         date: `${toLocalMonth()}-01`,
