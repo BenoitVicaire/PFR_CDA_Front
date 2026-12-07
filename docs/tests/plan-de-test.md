@@ -20,6 +20,7 @@ Ce document décrit comment la fonctionnalité centrale de l'application, la ges
 |---|---|---|
 | EF-A01, EF-C02 | US-001, US-011 | Inscription et création des 12 catégories par défaut |
 | EF-A02 | US-002 | Connexion, retour vers la page demandée, déconnexion sur mobile |
+| EF-A03 | US-004 | Nom d'affichage, devise en lecture seule |
 | EF-A04 | US-003 | Demande d'un lien de réinitialisation du mot de passe |
 | EF-B01 | US-006 | Saisie d'une opération |
 | EF-B02 | US-007, US-008 | Modification et suppression d'une opération |
@@ -236,6 +237,7 @@ Préconditions communes : compte de démonstration connecté, page Profil affich
 | CT-PRF-03 | US-005, EF-A05 | E | Confirmer la suppression avec un mauvais mot de passe | « Mot de passe incorrect », le compte est conservé | `profile.cy.ts` |
 | CT-PRF-04 | US-005, EF-A05 | N | Confirmer avec le bon mot de passe puis tenter de se reconnecter | Retour à la connexion avec confirmation, reconnexion refusée | `profile.cy.ts` |
 | CT-PRF-05 | US-005 | N | Ouvrir la confirmation puis annuler | Fenêtre fermée, rien n'est supprimé | `profile.cy.ts` |
+| CT-PRF-06 | US-004, EF-A03 | N | Changer le nom d'affichage puis ouvrir le dashboard | Devise en lecture seule, confirmation, « Bonjour » suivi du nouveau nom | `profile.cy.ts` |
 
 ### 5.11 Catégories
 
@@ -361,4 +363,4 @@ Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et C
 
 Vitest, 07/12/2026, en local : 87 tests sur 87 ; couverture de 87 % des instructions, 78 % des branches, 82 % des fonctions et 90 % des lignes.
 
-Avec les catégories, en local (07/12/2026) : 98 exécutions Cypress pour 87 identifiants, et 102 tests Vitest. Avec la recherche, le mot de passe oublié et le mois sans budget : 103 exécutions pour 92 identifiants, et 117 tests Vitest (07/12/2026, en local). Avec la reconduction des budgets et les statistiques : 107 exécutions pour 95 identifiants, et 125 tests Vitest (07/12/2026, en local).
+Avec les catégories, en local (07/12/2026) : 98 exécutions Cypress pour 87 identifiants, et 102 tests Vitest. Avec la recherche, le mot de passe oublié et le mois sans budget : 103 exécutions pour 92 identifiants, et 117 tests Vitest (07/12/2026, en local). Avec la reconduction des budgets et les statistiques : 107 exécutions pour 95 identifiants, et 125 tests Vitest (07/12/2026, en local). Avec le profil et les confirmations : 108 exécutions pour 96 identifiants, et 137 tests Vitest (07/12/2026, en local).
