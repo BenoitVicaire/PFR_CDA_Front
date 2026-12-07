@@ -1,4 +1,9 @@
-const MONTH_ABBREVIATIONS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Août", "Sep", "Oct", "Nov", "Déc"]
+
+/** La liste s'ouvre sur le mois en cours : certains cas ont besoin de tout l'historique. */
+function showAllMonths() {
+  cy.contains("button", /^\S+ \d{4}$/).click()
+  cy.contains("button", "Tous les mois").click()
+}
 
 describe("Opérations : consultation (US-009, EF-B03)", () => {
   beforeEach(() => {
@@ -12,7 +17,16 @@ describe("Opérations : consultation (US-009, EF-B03)", () => {
     cy.get("tbody tr").eq(1).should("contain", "Salaire du mois")
   })
 
+  it("CT-OP-21 : n'affiche que le mois en cours à l'ouverture", () => {
+    cy.get("tbody tr").should("have.length", 2)
+    cy.contains("Page 1 / 1").should("be.visible")
+
+    showAllMonths()
+    cy.get("tbody tr").should("have.length", 25)
+  })
+
   it("CT-OP-11 : filtre par catégorie et recalcule le total", () => {
+    showAllMonths()
     cy.selectOption('[aria-label="Filtrer par catégorie"]', "Alimentation")
 
     cy.get("tbody tr").should("have.length", 12)
@@ -20,6 +34,7 @@ describe("Opérations : consultation (US-009, EF-B03)", () => {
   })
 
   it("CT-OP-12 : filtre par type", () => {
+    showAllMonths()
     cy.selectOption('[aria-label="Filtrer par type"]', "Revenus")
 
     cy.get("tbody tr").should("have.length", 2)
@@ -29,19 +44,16 @@ describe("Opérations : consultation (US-009, EF-B03)", () => {
   })
 
   it("CT-OP-13 : filtre par mois", () => {
-    const currentMonth = MONTH_ABBREVIATIONS[new Date().getMonth()]
+    // Mars de l'année précédente : 28 opérations dans le jeu de démonstration.
+    cy.contains("button", /^\S+ \d{4}$/).click()
+    cy.get('button[aria-label="Année précédente"]').click()
+    cy.contains("button", /^Mar$/).click()
 
-    cy.contains("button", "Tous les mois").click()
-    cy.contains("button", new RegExp(`^${currentMonth}$`)).click()
-
-    cy.get("tbody tr").should("have.length", 2)
+    cy.get("tbody tr").should("have.length", 25)
+    cy.contains("Page 1 / 2").should("be.visible")
   })
 
   it("CT-OP-14 : cumule les filtres de mois, de type et de catégorie", () => {
-    const currentMonth = MONTH_ABBREVIATIONS[new Date().getMonth()]
-
-    cy.contains("button", "Tous les mois").click()
-    cy.contains("button", new RegExp(`^${currentMonth}$`)).click()
     cy.selectOption('[aria-label="Filtrer par type"]', "Dépenses")
     cy.selectOption('[aria-label="Filtrer par catégorie"]', "Logement")
 
@@ -56,6 +68,7 @@ describe("Opérations : consultation (US-009, EF-B03)", () => {
   })
 
   it("CT-OP-16 : pagine la liste par 25 opérations", () => {
+    showAllMonths()
     cy.get("tbody tr").should("have.length", 25)
     cy.contains("Page 1 / 2").should("be.visible")
     cy.contains("button", "Précédent").should("be.disabled")
