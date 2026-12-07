@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react"
+import { Plus, SquarePen } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { LoadError } from "@/components/LoadError"
@@ -49,6 +49,11 @@ export function CategoriesListPage() {
                     {category.isDefault ? " · par défaut" : ""}
                   </span>
                 </span>
+                <Button asChild variant="outline" size="icon-sm">
+                  <Link to={`/categories/${category.id}/modifier`} aria-label={`Modifier ${category.name}`}>
+                    <SquarePen aria-hidden="true" />
+                  </Link>
+                </Button>
               </li>
             )
           })}
