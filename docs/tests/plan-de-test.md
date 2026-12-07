@@ -134,14 +134,15 @@ Préconditions communes : utilisateur connecté, détail de l'opération « Loye
 
 ### 5.4 Consultation
 
-Préconditions communes : utilisateur connecté, page `/operations` affichée avec le jeu de données de la section 4.
+Préconditions communes : utilisateur connecté, page `/operations` affichée avec le jeu de données de la section 4. La liste s'ouvre sur le mois en cours ; CT-OP-11, 12 et 16 affichent d'abord tous les mois.
 
 | ID | Exigence | Type | Scénario | Résultat attendu | Spec |
 |---|---|---|---|---|---|
 | CT-OP-10 | US-009 | N | Ouvrir la liste sans filtre | Tri par date décroissante : « Loyer » puis « Salaire du mois » | `operations-list.cy.ts` |
+| CT-OP-21 | US-009 | N | Ouvrir la liste | Seules les 2 opérations du mois en cours ; « Tous les mois » en affiche 30 | `operations-list.cy.ts` |
 | CT-OP-11 | US-009 | N | Filtrer sur la catégorie Alimentation | 12 lignes, total de 198,00 € | `operations-list.cy.ts` |
 | CT-OP-12 | EF-B03 | N | Filtrer sur le type Revenus | 2 lignes, toutes positives | `operations-list.cy.ts` |
-| CT-OP-13 | EF-B03 | N | Filtrer sur le mois courant | 2 lignes | `operations-list.cy.ts` |
+| CT-OP-13 | EF-B03 | N | Filtrer sur mars de l'année précédente | 28 opérations, deux pages | `operations-list.cy.ts` |
 | CT-OP-14 | EF-B03 | N | Cumuler mois courant, type Dépenses et catégorie Logement | 1 ligne : « Loyer » | `operations-list.cy.ts` |
 | CT-OP-15 | EF-B03 | N | Trier par montant décroissant | Première ligne : « Salaire du mois », 2 000,00 € | `operations-list.cy.ts` |
 | CT-OP-16 | US-009 | L | Parcourir la pagination | Page 1 : 25 lignes et « Précédent » désactivé ; page 2 : 5 lignes et « Suivant » désactivé | `operations-list.cy.ts` |
@@ -282,4 +283,4 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 | Locale, 26/11/2026 | Windows, Electron et Chrome 157 (headless) | 73 exécutions sur 73 passées sur chaque navigateur, moins de 2 minutes par campagne |
 | Intégration continue, `main` après la PR n°85 | Ubuntu, Chrome et Firefox | Succès sur les deux navigateurs |
 
-Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et CT-A11Y-16 sont rejoués sur plusieurs pages. Après l'ajout des cas CT-DASH, la suite compte 80 exécutions pour 69 identifiants (succès en local sur Electron, 07/12/2026).
+Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et CT-A11Y-16 sont rejoués sur plusieurs pages. Après l'ajout des cas CT-DASH et CT-OP-21, la suite compte 81 exécutions pour 70 identifiants (succès en local sur Electron, 07/12/2026).
