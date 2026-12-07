@@ -2,9 +2,10 @@ import { Link } from "react-router-dom"
 import { Cell, Pie, PieChart } from "recharts"
 
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
-import { getExpensesByCategory } from "@/features/dashboard/dashboard-utils"
+import { getCategoryShares } from "@/features/dashboard/dashboard-utils"
 import { formatCents } from "@/lib/format"
 import type { Category, Operation } from "@/types"
+import type { YearMonth } from "@/types/operation"
 
 const CHART_CONFIG = { amount: { label: "Dépenses" } } satisfies ChartConfig
 
@@ -19,17 +20,7 @@ interface ExpenseBreakdownProps {
  * en texte, et chaque ligne ouvre la liste des opérations filtrée sur la catégorie et le mois.
  */
 export function ExpenseBreakdown({ operations, month, categoryById }: ExpenseBreakdownProps) {
-  const expenses = getExpensesByCategory(operations, month)
-  const total = expenses.reduce((sum, expense) => sum + expense.cents, 0)
-  const slices = expenses.map((expense) => {
-    const category = categoryById.get(expense.categoryId)
-    return {
-      ...expense,
-      name: category?.name ?? "Catégorie inconnue",
-      fill: category ? `var(--${category.color})` : "var(--muted-foreground)",
-      percent: Math.round((expense.cents / total) * 100),
-    }
-  })
+  const slices = getCategoryShares(operations, month as YearMonth, categoryById)
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">
@@ -43,7 +34,7 @@ export function ExpenseBreakdown({ operations, month, categoryById }: ExpenseBre
               {/* rootTabIndex -1 : le clavier passe par la légende, qui porte l'information. */}
               <Pie data={slices} dataKey="cents" nameKey="name" innerRadius={50} outerRadius={70} rootTabIndex={-1} isAnimationActive={false}>
                 {slices.map((slice) => (
-                  <Cell key={slice.categoryId} fill={slice.fill} />
+                  <Cell key={slice.categoryId} fill={slice.color} />
                 ))}
               </Pie>
             </PieChart>
@@ -58,7 +49,7 @@ export function ExpenseBreakdown({ operations, month, categoryById }: ExpenseBre
                 >
                   <span
                     className="size-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: slice.fill }}
+                    style={{ backgroundColor: slice.color }}
                     aria-hidden="true"
                   />
                   <span className="min-w-0 flex-1 truncate text-primary">{slice.name}</span>

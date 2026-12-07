@@ -1,5 +1,6 @@
 import { shiftMonth } from "@/lib/date"
 import { totalTypeForMonth } from "@/lib/utils"
+import type { Category } from "@/types"
 import type { Operation, YearMonth } from "@/types/operation"
 
 /** Solde net (revenus − dépenses) de chacun des `count` mois qui finissent à `endMonth`, du plus ancien au plus récent. */
@@ -19,6 +20,21 @@ export function getRecentOperations(operations: Operation[], month: YearMonth, c
     .filter((operation) => !operation.deletedAt && operation.date.startsWith(month))
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, count)
+}
+
+/** Les dépenses d'un mois par catégorie, avec de quoi les afficher : nom, couleur et part du total. */
+export function getCategoryShares(operations: Operation[], month: YearMonth, categoryById: Map<string, Category>) {
+  const expenses = getExpensesByCategory(operations, month)
+  const total = expenses.reduce((sum, expense) => sum + expense.cents, 0)
+  return expenses.map((expense) => {
+    const category = categoryById.get(expense.categoryId)
+    return {
+      ...expense,
+      name: category?.name ?? "Catégorie inconnue",
+      color: category ? `var(--${category.color})` : "var(--muted-foreground)",
+      percent: Math.round((expense.cents / total) * 100),
+    }
+  })
 }
 
 /** Total des dépenses d'un mois par catégorie, de la plus lourde à la plus légère. Fonction pure. */
