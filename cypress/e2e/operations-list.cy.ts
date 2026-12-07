@@ -42,6 +42,13 @@ describe("Opérations : consultation (US-009, EF-B03)", () => {
     cy.contains("h1", "Modifier l'opération").should("be.visible")
   })
 
+  it("CT-OP-23 : recherche un libellé sans tenir compte de la casse, et surligne le résultat", () => {
+    cy.get('input[aria-label="Rechercher dans les libellés"]').type("LOY")
+
+    cy.get("tbody tr").should("have.length", 1).and("contain", "Loyer")
+    cy.get("tbody mark").first().should("have.text", "Loy")
+  })
+
   it("CT-OP-12 : filtre par type", () => {
     showAllMonths()
     cy.selectOption('[aria-label="Filtrer par type"]', "Revenus")
