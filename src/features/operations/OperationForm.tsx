@@ -56,7 +56,7 @@ export function OperationForm({ defaultValues, submitLabel, onSubmit, onCancel }
     try {
       await onSubmit(values)
     } catch {
-      setFormError("Une erreur est survenue, réessaie.")
+      setFormError("Une erreur est survenue, réessayez.")
     }
   }
 

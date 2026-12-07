@@ -30,6 +30,6 @@ describe("Affichage à 320 px (ENF-C02)", () => {
     cy.contains("nav a:visible", "Budgets").click()
     cy.contains("a", "Modifier").should("be.visible")
 
-    expectFitsScreen('a[href="/budgets/new"]')
+    expectFitsScreen('a[href="/budgets/nouveau"]')
   })
 })

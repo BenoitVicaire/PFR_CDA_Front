@@ -10,7 +10,7 @@ const list = () => firebaseOperationService.list(DEMO_USER.id)
 
 describe("saisie d'une opération (US-006, EF-B01)", () => {
   it("enregistre le montant en centimes puis revient à la liste", async () => {
-    const { router, user } = await renderApp("/operations/new")
+    const { router, user } = await renderApp("/operations/nouveau")
 
     await user.type(await screen.findByLabelText("Montant"), "12.34")
     await selectOption(user, "Catégorie", "Alimentation")
@@ -25,7 +25,7 @@ describe("saisie d'une opération (US-006, EF-B01)", () => {
   })
 
   it("affiche les erreurs et n'enregistre rien quand le formulaire est vide", async () => {
-    const { user } = await renderApp("/operations/new")
+    const { user } = await renderApp("/operations/nouveau")
 
     await user.click(await screen.findByRole("button", { name: "Valider" }))
 
@@ -35,7 +35,7 @@ describe("saisie d'une opération (US-006, EF-B01)", () => {
   })
 
   it("ne propose que les catégories du type choisi", async () => {
-    const { user } = await renderApp("/operations/new")
+    const { user } = await renderApp("/operations/nouveau")
 
     await user.click(await screen.findByRole("combobox", { name: "Catégorie" }))
     expect(await screen.findByRole("option", { name: "Alimentation" })).toBeInTheDocument()
@@ -49,14 +49,14 @@ describe("saisie d'une opération (US-006, EF-B01)", () => {
   })
 
   it("signale un enregistrement impossible", async () => {
-    const { user } = await renderApp("/operations/new")
+    const { user } = await renderApp("/operations/nouveau")
     await user.type(await screen.findByLabelText("Montant"), "5")
     await selectOption(user, "Catégorie", "Transport")
 
     breakServices()
     await user.click(screen.getByRole("button", { name: "Valider" }))
 
-    expect(await screen.findByText("Une erreur est survenue, réessaie.")).toBeInTheDocument()
+    expect(await screen.findByText("Une erreur est survenue, réessayez.")).toBeInTheDocument()
   })
 })
 

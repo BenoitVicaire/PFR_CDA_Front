@@ -59,6 +59,8 @@ src/
 
 Les montants sont manipulés en **centimes** (entiers) pour éviter les erreurs d'arrondi, et formatés en euros à l'affichage.
 
+La suppression d'une **opération** est logique (`deletedAt`, EF-B02) : c'est un mouvement d'argent, dont on garde la trace. La suppression d'un **budget** est définitive : ce n'est qu'un plafond, recréable à tout moment, qu'aucune autre donnée ne référence.
+
 ## De Firebase à Laravel
 
 Le backend actuel est **Firebase**. Il sera remplacé par une **[API Laravel](https://laravel.com/docs)** dans une seconde phase.

@@ -1,5 +1,3 @@
-import { CircleAlert, TriangleAlert, type LucideIcon } from "lucide-react"
-
 import {
   Dialog,
   DialogContent,
@@ -12,34 +10,32 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useCategories } from "@/hooks/useCategories"
 import { formatCents } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import type { Budget, OverBudgetAlertProps } from "@/types/budget"
-import type { Category } from "@/types/category"
-import type { Operation } from "@/types/operation"
-import { getSpentCents } from "./budget-utils"
+import { BUDGET_STATUS_UI } from "@/features/budgets/budget-status"
+import { getPercent, getSpentCents } from "@/features/budgets/budget-utils"
+import type { Budget, Category, Operation } from "@/types"
+
+interface OverBudgetAlertProps {
+  over: Budget[]
+  warning: Budget[]
+  operations: Operation[]
+}
 
 interface BudgetAlertTableProps {
   title: string
-  icon: LucideIcon
-  titleClassName: string
+  status: "over" | "warning"
   budgets: Budget[]
   operations: Operation[]
   categoryById: Map<string, Category>
 }
 
 // ENF-U04 : chaque groupe est identifié par une icône et un titre, pas seulement par sa couleur.
-function BudgetAlertTable({
-  title,
-  icon: Icon,
-  titleClassName,
-  budgets,
-  operations,
-  categoryById,
-}: BudgetAlertTableProps) {
+function BudgetAlertTable({ title, status, budgets, operations, categoryById }: BudgetAlertTableProps) {
   if (budgets.length === 0) return null
+  const { icon: Icon, text } = BUDGET_STATUS_UI[status]
 
   return (
     <section>
-      <h3 className={cn("flex items-center justify-center gap-2 text-lg font-semibold", titleClassName)}>
+      <h3 className={cn("flex items-center justify-center gap-2 text-lg font-semibold", text)}>
         <Icon className="size-5" aria-hidden="true" />
         {title}
       </h3>
@@ -66,8 +62,8 @@ function BudgetAlertTable({
                 </TableCell>
                 <TableCell className="hidden text-right sm:table-cell">{formatCents(spentCents)}</TableCell>
                 <TableCell className="hidden text-right sm:table-cell">{formatCents(budget.capCents)}</TableCell>
-                <TableCell className={cn("text-right font-semibold", titleClassName)}>
-                  {Math.round((spentCents / budget.capCents) * 100)} %
+                <TableCell className={cn("text-right font-semibold", text)}>
+                  {getPercent(spentCents, budget.capCents)} %
                 </TableCell>
               </TableRow>
             )
@@ -86,17 +82,16 @@ export function OverBudgetAlert({ over, warning, operations }: OverBudgetAlertPr
 
   if (overCount === 0 && warningCount === 0) return null
 
-  const BannerIcon = overCount > 0 ? CircleAlert : TriangleAlert
+  const banner = BUDGET_STATUS_UI[overCount > 0 ? "over" : "warning"]
 
   return (
     <Dialog>
       <DialogTrigger asChild>
-        {/* Partie visible qui ouvre la modale au clic */}
         <button
           type="button"
           className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-warning bg-warning-100 px-3.5 py-3 text-left hover:bg-warning-100/70"
         >
-          <BannerIcon
+          <banner.icon
             className={cn("size-5 shrink-0", overCount > 0 ? "text-destructive" : "text-warning-700")}
             aria-hidden="true"
           />
@@ -123,16 +118,14 @@ export function OverBudgetAlert({ over, warning, operations }: OverBudgetAlertPr
         </DialogHeader>
         <BudgetAlertTable
           title="Dépassements"
-          icon={CircleAlert}
-          titleClassName="text-destructive"
+          status="over"
           budgets={over}
           operations={operations}
           categoryById={categoryById}
         />
         <BudgetAlertTable
           title="À surveiller"
-          icon={TriangleAlert}
-          titleClassName="text-warning-700"
+          status="warning"
           budgets={warning}
           operations={operations}
           categoryById={categoryById}

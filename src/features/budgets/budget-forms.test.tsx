@@ -11,18 +11,18 @@ const budgets = () => firebaseBudgetService.list(DEMO_USER.id)
 
 describe("création d'un budget (US-014, EF-D01)", () => {
   it("enregistre le plafond en centimes pour le mois en cours", async () => {
-    const { user } = await renderApp("/budgets/new")
+    const { user } = await renderApp("/budgets/nouveau")
 
     await selectOption(user, "Catégorie", "Transport")
     await user.type(screen.getByLabelText("Montant"), "150.5")
     await user.click(screen.getByRole("button", { name: "Valider" }))
 
-    await screen.findByRole("heading", { name: "Budget" })
+    await screen.findByRole("heading", { name: "Budgets" })
     expect(await budgets()).toContainEqual(expect.objectContaining({ capCents: 15050, month: toLocalMonth() }))
   })
 
   it("refuse un second budget pour la même catégorie et le même mois", async () => {
-    const { user } = await renderApp("/budgets/new")
+    const { user } = await renderApp("/budgets/nouveau")
 
     await selectOption(user, "Catégorie", "Alimentation")
     await user.type(screen.getByLabelText("Montant"), "50")
@@ -33,7 +33,7 @@ describe("création d'un budget (US-014, EF-D01)", () => {
   })
 
   it("exige une catégorie et un montant", async () => {
-    const { user } = await renderApp("/budgets/new")
+    const { user } = await renderApp("/budgets/nouveau")
 
     await user.click(await screen.findByRole("button", { name: "Valider" }))
 
@@ -45,7 +45,7 @@ describe("création d'un budget (US-014, EF-D01)", () => {
 describe("modification et suppression d'un budget (US-015)", () => {
   async function openEdit() {
     const [budget] = await budgets()
-    return renderApp(`/budgets/${budget.id}/edit`)
+    return renderApp(`/budgets/${budget.id}/modifier`)
   }
 
   it("ne laisse modifier que le montant", async () => {
@@ -55,9 +55,9 @@ describe("modification et suppression d'un budget (US-015)", () => {
     expect(screen.getByRole("combobox", { name: "Catégorie" })).toBeDisabled()
     await user.clear(amount)
     await user.type(amount, "300")
-    await user.click(screen.getByRole("button", { name: "Valider" }))
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }))
 
-    await screen.findByRole("heading", { name: "Budget" })
+    await screen.findByRole("heading", { name: "Budgets" })
     expect((await budgets())[0].capCents).toBe(30000)
   })
 
@@ -68,7 +68,7 @@ describe("modification et suppression d'un budget (US-015)", () => {
     const dialog = await screen.findByRole("alertdialog")
     await user.click(within(dialog).getByRole("button", { name: "Supprimer" }))
 
-    await screen.findByRole("heading", { name: "Budget" })
+    await screen.findByRole("heading", { name: "Budgets" })
     expect(await budgets()).toHaveLength(0)
   })
 })

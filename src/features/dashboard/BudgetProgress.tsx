@@ -1,18 +1,11 @@
-import { Check, CircleAlert, TriangleAlert } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { Progress } from "@/components/ui/progress"
-import { getSpentCents, getStatus } from "@/features/budgets/budget-utils"
+import { BUDGET_STATUS_UI } from "@/features/budgets/budget-status"
+import { getPercent, getSpentCents, getStatus } from "@/features/budgets/budget-utils"
 import { formatCents } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { Budget, Category, Operation } from "@/types"
-
-// US-016, ENF-U04 : couleur, icône et texte ; l'orange foncé (700) est réservé au texte.
-const STATUS_UI = {
-  ok: { icon: Check, label: "Dans le budget", text: "text-success", bar: "bg-success" },
-  warning: { icon: TriangleAlert, label: "Presque atteint", text: "text-warning-700", bar: "bg-warning" },
-  over: { icon: CircleAlert, label: "Dépassé", text: "text-destructive", bar: "bg-destructive" },
-}
 
 interface BudgetProgressProps {
   budgets: Budget[]
@@ -31,8 +24,8 @@ export function BudgetProgress({ budgets, operations, categoryById }: BudgetProg
         <ul className="mt-3 flex flex-col gap-3">
           {budgets.map((budget) => {
             const spentCents = getSpentCents(budget, operations)
-            const percent = Math.round((spentCents / budget.capCents) * 100)
-            const status = STATUS_UI[getStatus(spentCents, budget.capCents)]
+            const percent = getPercent(spentCents, budget.capCents)
+            const status = BUDGET_STATUS_UI[getStatus(spentCents, budget.capCents)]
             const name = categoryById.get(budget.categoryId)?.name ?? "Catégorie inconnue"
             return (
               <li key={budget.id}>

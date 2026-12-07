@@ -48,7 +48,7 @@ describe("Accessibilité WCAG 2.1 AA (ENF-U04)", () => {
     it("CT-A11Y-14 : le sélecteur de mois du budget est relié à son libellé", () => {
       cy.login()
       cy.navigateTo("Budgets")
-      cy.get('a[href="/budgets/new"]').first().click()
+      cy.get('a[href="/budgets/nouveau"]').first().click()
 
       cy.get('label[for="month"]').should("have.text", "Mois")
       cy.get("button#month").should("have.attr", "aria-labelledby", "month-label month")

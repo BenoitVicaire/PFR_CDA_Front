@@ -1,3 +1,4 @@
+import { PageLayout } from "@/components/PageLayout"
 import { Plus, SquarePen } from "lucide-react"
 import { Link } from "react-router-dom"
 
@@ -11,9 +12,8 @@ export function CategoriesListPage() {
   const { categories, loading, error } = useCategories()
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-12">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold text-primary">Catégories</h1>
+    <PageLayout title="Catégories">
+      <div className="flex justify-end">
         <Button asChild>
           <Link to="/categories/nouvelle">
             <Plus aria-hidden="true" />
@@ -23,13 +23,11 @@ export function CategoriesListPage() {
       </div>
 
       {loading ? (
-        <PageSkeleton rows={6} className="mt-6" />
+        <PageSkeleton rows={6} />
       ) : error ? (
-        <div className="mt-6">
-          <LoadError message={error} />
-        </div>
+        <LoadError message={error} />
       ) : (
-        <ul className="mt-6 flex flex-col gap-2">
+        <ul className="flex flex-col gap-2">
           {categories.map((category) => {
             const Icon = CATEGORY_ICONS[category.icon]
             return (
@@ -57,6 +55,6 @@ export function CategoriesListPage() {
           })}
         </ul>
       )}
-    </div>
+    </PageLayout>
   )
 }
