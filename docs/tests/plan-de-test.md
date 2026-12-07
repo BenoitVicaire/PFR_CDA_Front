@@ -4,8 +4,8 @@
 |---|---|
 | Projet | Budget Perso (frontend) |
 | Périmètre | Opérations (fil rouge) et non-régression du reste du frontend |
-| Niveau de test | Bout en bout (E2E) |
-| Outil | Cypress 16 |
+| Niveaux de test | Bout en bout (E2E) ; unitaires et formulaires (section 3.5) |
+| Outils | Cypress 16 ; Vitest 5 et Testing Library |
 | Version du document | 2.0 (26/11/2026) |
 
 ## 1. Objet
@@ -74,6 +74,17 @@ Un outil automatique détecte une partie seulement des défauts d'accessibilité
 - Un cas nominal par fonctionnalité, puis les cas d'erreur et les limites utiles.
 - Chaque cas est indépendant : il se connecte lui-même et ne suppose aucun état laissé par un autre test.
 - Les sélecteurs privilégient le texte visible, les libellés de champs et les attributs d'accessibilité plutôt que la structure CSS.
+
+### 3.5 Tests unitaires et de formulaires (ENF-M02)
+
+Les fichiers `*.test.ts(x)`, placés à côté du code, s'exécutent avec Vitest dans un DOM simulé (jsdom), sans navigateur :
+
+- **fonctions pures** : seuils et totaux de budget, totaux mensuels, dates, schémas Zod, messages d'authentification, export ;
+- **formulaires et écrans** : l'application réelle est montée avec Testing Library sur les services en mémoire, et le test agit comme l'utilisateur (libellés, rôles, clics).
+
+Ils répondent en quelques secondes et couvrent les valeurs limites, trop coûteuses à vérifier dans un navigateur. Cypress reste la référence pour le rendu réel : mise en page, accessibilité, contraste, téléchargement. Ces cas n'ont pas d'identifiant `CT-` : le nom du test et l'exigence citée suffisent.
+
+La couverture doit rester d'au moins **60 %** (lignes, instructions, branches, fonctions), sinon la commande échoue. Sont exclus de la mesure : les composants shadcn générés, `services/firebase/` (à tester avec les émulateurs), les services en mémoire, les types, le point d'entrée et l'outillage de test.
 
 ## 4. Environnement et données de test
 
@@ -262,11 +273,13 @@ Sortie (version livrable) :
 
 | Commande | Usage |
 |---|---|
+| `pnpm test` | Tests unitaires et de formulaires (Vitest) |
+| `pnpm test:coverage` | Les mêmes avec le rapport de couverture (dossier `coverage/`) |
 | `pnpm e2e` | Lance le serveur en mode `e2e` puis exécute toute la suite en ligne de commande |
 | `pnpm e2e:open` | Ouvre l'interface Cypress pour exécuter et déboguer les tests |
 | `pnpm e2e -- --browser firefox` | Exécution sur un autre navigateur |
 
-Intégration continue : le workflow `.github/workflows/e2e.yml` exécute la suite sur Chrome et Firefox à chaque pull request vers `main`, et à la demande (`workflow_dispatch`). En cas d'échec, les captures d'écran sont conservées comme artefact du run.
+Intégration continue : à chaque pull request vers `main`, et à la demande (`workflow_dispatch`), le workflow `.github/workflows/e2e.yml` exécute les tests Vitest avec la couverture, puis la suite Cypress sur Chrome et Firefox. En cas d'échec, les captures d'écran sont conservées comme artefact du run.
 
 Les branches d'issue sont fusionnées dans `dev` sans test automatique ; la suite complète tourne sur la pull request `dev` vers `main`. Les retours sont plus rapides pendant le développement, en contrepartie d'une détection plus tardive : les lots doivent rester courts.
 
@@ -292,7 +305,7 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 ## 9. Évolutions prévues
 
 1. Tests d'intégration avec les émulateurs Firebase, tant que Firebase reste le backend.
-2. Tests unitaires (Vitest) de la logique pure : calcul des seuils de budget (`getStatus`, `groupBudgetsByAlert`), conversion des montants en centimes, schémas Zod.
+2. Étendre les tests unitaires aux services Firebase, aujourd'hui exclus de la couverture.
 3. Tests d'API (PHPUnit) sur le backend Laravel, puis quelques parcours E2E exécutés contre l'API réelle.
 4. Extension à la gestion des catégories et à la modification des budgets.
 
@@ -306,3 +319,5 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 | Intégration continue, `main` après la PR n°85 | Ubuntu, Chrome et Firefox | Succès sur les deux navigateurs |
 
 Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et CT-A11Y-16 sont rejoués sur plusieurs pages. Après l'ajout des cas CT-DASH et CT-OP-21, la suite compte 81 exécutions pour 70 identifiants (succès en local sur Electron, 07/12/2026). Avec le profil, les documents légaux et les pages d'erreur : 91 exécutions pour 80 identifiants (succès en local sur Electron, 07/12/2026).
+
+Vitest, 07/12/2026, en local : 87 tests sur 87 ; couverture de 87 % des instructions, 78 % des branches, 82 % des fonctions et 90 % des lignes.
