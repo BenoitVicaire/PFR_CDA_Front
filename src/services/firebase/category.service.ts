@@ -1,4 +1,15 @@
-import { addDoc, collection, doc, getDoc, getDocs, query, updateDoc, where, writeBatch, type WriteBatch } from "firebase/firestore"
+import {
+  addDoc,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  updateDoc,
+  where,
+  writeBatch,
+  type WriteBatch,
+} from "firebase/firestore"
 
 import { db } from "@/lib/firebase"
 import type { CategoryService } from "@/services/category-service"
@@ -45,7 +56,9 @@ export const firebaseCategoryService: CategoryService = {
       usedBy(userId, "budgets", categoryId),
     ])
     const writes: ((batch: WriteBatch) => void)[] = [
-      ...operations.docs.map((item) => (batch: WriteBatch) => batch.update(item.ref, { categoryId: fallbackCategoryId })),
+      ...operations.docs.map(
+        (item) => (batch: WriteBatch) => batch.update(item.ref, { categoryId: fallbackCategoryId }),
+      ),
       ...budgets.docs.map((item) => (batch: WriteBatch) => batch.delete(item.ref)),
       // En dernier : si un lot échoue, la catégorie existe encore et la suppression peut être relancée.
       (batch: WriteBatch) => batch.delete(reference),

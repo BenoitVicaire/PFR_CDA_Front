@@ -58,7 +58,9 @@ export function LoginPage() {
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-full">
           <FieldGroup className="gap-5">
             <Field data-invalid={!!errors.email}>
-              <FieldLabel htmlFor="email" className="text-primary">Email</FieldLabel>
+              <FieldLabel htmlFor="email" className="text-primary">
+                Email
+              </FieldLabel>
               <InputGroup>
                 <InputGroupAddon>
                   <Mail />
@@ -76,7 +78,9 @@ export function LoginPage() {
             </Field>
 
             <Field data-invalid={!!errors.password}>
-              <FieldLabel htmlFor="password" className="text-primary">Mot de passe</FieldLabel>
+              <FieldLabel htmlFor="password" className="text-primary">
+                Mot de passe
+              </FieldLabel>
               <InputGroup>
                 <InputGroupInput
                   id="password"
@@ -105,10 +109,7 @@ export function LoginPage() {
                 name="rememberMe"
                 render={({ field }) => (
                   <label className="flex items-center gap-2 text-sm text-primary">
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={(checked) => field.onChange(checked === true)}
-                    />
+                    <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
                     Se souvenir de moi
                   </label>
                 )}

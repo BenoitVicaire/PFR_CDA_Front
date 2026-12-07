@@ -20,7 +20,11 @@ interface MonthlyExpensesProps {
 export function MonthlyExpenses({ operations, endMonth, selectedMonth }: MonthlyExpensesProps) {
   const data = Array.from({ length: 12 }, (_, index) => {
     const month = shiftMonth(endMonth, index - 11)
-    return { month, short: new Date(`${month}-01T00:00`).toLocaleDateString("fr-FR", { month: "short" }), cents: totalTypeForMonth(operations, "expense", month) }
+    return {
+      month,
+      short: new Date(`${month}-01T00:00`).toLocaleDateString("fr-FR", { month: "short" }),
+      cents: totalTypeForMonth(operations, "expense", month),
+    }
   })
 
   return (

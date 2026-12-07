@@ -20,8 +20,25 @@ export default defineConfig(({ mode }) => ({
       { find: "@", replacement: path.resolve(import.meta.dirname, "./src") },
     ],
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // ENF-P01 : les bibliothèques changent moins souvent que le code de l'application ;
+        // à part, elles restent dans le cache du navigateur d'une mise en ligne à l'autre.
+        codeSplitting: {
+          groups: [
+            { name: "firestore", test: /node_modules[\\/].*@firebase[\\/+](firestore|webchannel)/ },
+            { name: "firebase", test: /node_modules[\\/].*@?firebase[\\/+]/ },
+            { name: "react", test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: "jsdom",
+    // Au-dessus de l'attente des écrans (setup.ts), pour garder un message d'erreur lisible.
+    testTimeout: 15000,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     coverage: {

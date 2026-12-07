@@ -4,7 +4,15 @@ import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -56,7 +64,9 @@ export function CategoryForm({
     <form onSubmit={handleSubmit(submit)} noValidate>
       <FieldGroup className="gap-5">
         <Field data-invalid={!!errors.name}>
-          <FieldLabel htmlFor="name" className="text-primary">Nom</FieldLabel>
+          <FieldLabel htmlFor="name" className="text-primary">
+            Nom
+          </FieldLabel>
           <Input id="name" aria-invalid={!!errors.name} readOnly={lockName} {...register("name")} />
           {lockName ? (
             <FieldDescription>Ce nom est réservé : la catégorie recueille les opérations réaffectées.</FieldDescription>
@@ -65,7 +75,9 @@ export function CategoryForm({
         </Field>
 
         <FieldSet disabled={lockType}>
-          <FieldLegend variant="label" className="text-primary">Type</FieldLegend>
+          <FieldLegend variant="label" className="text-primary">
+            Type
+          </FieldLegend>
           <Controller
             control={control}
             name="type"
@@ -90,7 +102,9 @@ export function CategoryForm({
         </FieldSet>
 
         <FieldSet>
-          <FieldLegend variant="label" className="text-primary">Icône</FieldLegend>
+          <FieldLegend variant="label" className="text-primary">
+            Icône
+          </FieldLegend>
           <Controller
             control={control}
             name="icon"
@@ -121,7 +135,9 @@ export function CategoryForm({
         </FieldSet>
 
         <FieldSet>
-          <FieldLegend variant="label" className="text-primary">Couleur</FieldLegend>
+          <FieldLegend variant="label" className="text-primary">
+            Couleur
+          </FieldLegend>
           <Controller
             control={control}
             name="color"

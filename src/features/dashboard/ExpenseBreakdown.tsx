@@ -32,7 +32,15 @@ export function ExpenseBreakdown({ operations, month, categoryById }: ExpenseBre
           <ChartContainer config={CHART_CONFIG} className="mx-auto mt-2 aspect-square max-h-40">
             <PieChart>
               {/* rootTabIndex -1 : le clavier passe par la légende, qui porte l'information. */}
-              <Pie data={slices} dataKey="cents" nameKey="name" innerRadius={50} outerRadius={70} rootTabIndex={-1} isAnimationActive={false}>
+              <Pie
+                data={slices}
+                dataKey="cents"
+                nameKey="name"
+                innerRadius={50}
+                outerRadius={70}
+                rootTabIndex={-1}
+                isAnimationActive={false}
+              >
                 {slices.map((slice) => (
                   <Cell key={slice.categoryId} fill={slice.color} />
                 ))}

@@ -91,7 +91,9 @@ export function OperationForm({ defaultValues, submitLabel, onSubmit, onCancel }
         </Field>
 
         <Field data-invalid={!!errors.amount}>
-          <FieldLabel htmlFor="amount" className="text-primary">Montant</FieldLabel>
+          <FieldLabel htmlFor="amount" className="text-primary">
+            Montant
+          </FieldLabel>
           <Input
             id="amount"
             type="number"
@@ -105,7 +107,9 @@ export function OperationForm({ defaultValues, submitLabel, onSubmit, onCancel }
         </Field>
 
         <Field data-invalid={!!errors.categoryId}>
-          <FieldLabel htmlFor="categoryId" className="text-primary">Catégorie</FieldLabel>
+          <FieldLabel htmlFor="categoryId" className="text-primary">
+            Catégorie
+          </FieldLabel>
           <Controller
             control={control}
             name="categoryId"
@@ -129,7 +133,9 @@ export function OperationForm({ defaultValues, submitLabel, onSubmit, onCancel }
         </Field>
 
         <Field data-invalid={!!errors.date}>
-          <FieldLabel htmlFor="date" className="text-primary">Date</FieldLabel>
+          <FieldLabel htmlFor="date" className="text-primary">
+            Date
+          </FieldLabel>
           <Input
             id="date"
             type="date"
@@ -142,7 +148,9 @@ export function OperationForm({ defaultValues, submitLabel, onSubmit, onCancel }
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="label" className="text-primary">Libellé</FieldLabel>
+          <FieldLabel htmlFor="label" className="text-primary">
+            Libellé
+          </FieldLabel>
           <Input id="label" placeholder="Ex : courses" {...register("label")} />
         </Field>
 

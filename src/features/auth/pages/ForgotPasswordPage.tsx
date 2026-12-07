@@ -56,7 +56,9 @@ export function ForgotPasswordPage() {
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-full">
             <FieldGroup className="gap-5">
               <Field data-invalid={!!errors.email}>
-                <FieldLabel htmlFor="email" className="text-primary">Email</FieldLabel>
+                <FieldLabel htmlFor="email" className="text-primary">
+                  Email
+                </FieldLabel>
                 <InputGroup>
                   <InputGroupAddon>
                     <Mail />

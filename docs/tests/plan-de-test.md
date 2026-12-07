@@ -314,7 +314,7 @@ Sortie (version livrable) :
 | `pnpm e2e:open` | Ouvre l'interface Cypress pour exécuter et déboguer les tests |
 | `pnpm e2e -- --browser firefox` | Exécution sur un autre navigateur |
 
-Intégration continue : à chaque pull request vers `main`, et à la demande (`workflow_dispatch`), le workflow `.github/workflows/e2e.yml` exécute les tests Vitest avec la couverture, puis la suite Cypress sur Chrome et Firefox. En cas d'échec, les captures d'écran sont conservées comme artefact du run.
+Intégration continue : à chaque pull request vers `main`, et à la demande (`workflow_dispatch`), le workflow `.github/workflows/e2e.yml` exécute trois contrôles en parallèle : la qualité (formatage, lint, build, audit des dépendances de production), les tests Vitest avec la couverture, et la suite Cypress sur Chrome et Firefox. En cas d'échec, les captures d'écran sont conservées comme artefact du run.
 
 Les branches d'issue sont fusionnées dans `dev` sans test automatique ; la suite complète tourne sur la pull request `dev` vers `main`. Les retours sont plus rapides pendant le développement, en contrepartie d'une détection plus tardive : les lots doivent rester courts.
 
@@ -332,6 +332,8 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 | ENF-U04 | Les barres de progression des budgets n'avaient pas de nom accessible. | Corrigé : `aria-label` ajouté sur le dashboard et sur les cartes de budget. |
 | Général | Les données sont en mémoire : aucun test ne valide la persistance réelle. L'écriture groupée des catégories, l'annulation du compte après un échec d'inscription et la suppression du compte (US-005) ne sont testées que sur le service en mémoire. | À vérifier à la main avec Firebase. Voir section 9. |
 | US-005 | L'e-mail de confirmation de suppression n'est pas envoyé. | À faire avec l'API. |
+| ENF-S07 | La mise à jour des dépendances a levé la vulnérabilité critique. Il reste en production une alerte haute (`@grpc/grpc-js`, imposée par Firestore et absente du code envoyé au navigateur) et des alertes plus faibles. | La CI bloque sur le niveau critique, comme le demande l'exigence. À revoir à chaque mise à jour de Firebase. |
+| ENF-P01 | Le premier chargement est passé d'environ 505 à 365 Ko de JavaScript compressé. Le temps d'affichage lui-même (Lighthouse) n'est pas mesuré. | À mesurer sur la version hébergée. |
 | EF-D02 | L'exigence ne dit pas ce que devient un budget du mois absent du mois précédent. | Il est conservé : seuls les plafonds des catégories communes sont remplacés. |
 | EF-A04 | Le nouveau mot de passe se saisit sur la page hébergée par Firebase : la durée de validité du lien est celle de Firebase, pas l'heure prévue, et la politique d'EF-A01 ne s'y applique que si elle est configurée dans la console. La page `/mot-de-passe-reset/:token` reste à développer. | Politique à configurer dans la console ; page à faire avec l'API. |
 | US-022 | Le nom de l'éditeur, le contact, l'hébergeur et la région de la base sont affichés « à compléter ». | À renseigner avant toute mise en ligne. |

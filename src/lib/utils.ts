@@ -1,4 +1,4 @@
-import type { Operation, YearMonth } from "@/types/operation";
+import type { Operation, YearMonth } from "@/types/operation"
 
 export { cn } from "cn"
 
@@ -11,11 +11,11 @@ export { cn } from "cn"
  * @param month - Le mois ciblé, au format "YYYY-MM"
  * @returns Le total en centimes des opérations correspondantes
  */
-export function totalTypeForMonth(operations:Operation[],type:Operation["type"],month:YearMonth):number{
-	const monthOperations = operations.filter((operation)=> !operation.deletedAt && operation.date.startsWith(month))
-	const total = monthOperations.reduce((sum, operation) => {
-		if(operation.type !== type) return sum
-		return sum + operation.amountCents
-	}, 0 )
-	return total
-} 
+export function totalTypeForMonth(operations: Operation[], type: Operation["type"], month: YearMonth): number {
+  const monthOperations = operations.filter((operation) => !operation.deletedAt && operation.date.startsWith(month))
+  const total = monthOperations.reduce((sum, operation) => {
+    if (operation.type !== type) return sum
+    return sum + operation.amountCents
+  }, 0)
+  return total
+}

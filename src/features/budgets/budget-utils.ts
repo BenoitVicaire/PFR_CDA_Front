@@ -1,7 +1,6 @@
-import type { Budget, BudgetStatus } from "@/types/budget";
-import type { Operation } from "@/types/operation";
-import { shiftMonth } from "@/lib/date";
-
+import type { Budget, BudgetStatus } from "@/types/budget"
+import type { Operation } from "@/types/operation"
+import { shiftMonth } from "@/lib/date"
 
 /**
  * Calcule le montant dépensé pour un budget : somme des dépenses de sa catégorie, sur son mois.
@@ -12,13 +11,13 @@ import { shiftMonth } from "@/lib/date";
  * @param operations - Le jeu complet d'opérations de l'utilisateur (non filtré)
  * @returns Le total dépensé en centimes
  */
-export function getSpentCents(budget: Budget, operations: Operation[]): number{
-	return operations
-	.filter((op) => !op.deletedAt)
-	.filter((op) => op.type==="expense")
-	.filter((op) => op.categoryId===budget.categoryId)
-	.filter((op) => op.date.startsWith(budget.month))
-	.reduce((sum,op) => sum + op.amountCents, 0)
+export function getSpentCents(budget: Budget, operations: Operation[]): number {
+  return operations
+    .filter((op) => !op.deletedAt)
+    .filter((op) => op.type === "expense")
+    .filter((op) => op.categoryId === budget.categoryId)
+    .filter((op) => op.date.startsWith(budget.month))
+    .reduce((sum, op) => sum + op.amountCents, 0)
 }
 
 /**
@@ -30,11 +29,11 @@ export function getSpentCents(budget: Budget, operations: Operation[]): number{
  * @param max - Plafond du budget, en centimes
  * @returns L'état du budget
  */
-export function getStatus(current:number,max:number): BudgetStatus{
-	const ratio = current / max
-	if(ratio > 1) return "over"
-	if(ratio >= 0.8) return "warning"
-	return "ok"
+export function getStatus(current: number, max: number): BudgetStatus {
+  const ratio = current / max
+  if (ratio > 1) return "over"
+  if (ratio >= 0.8) return "warning"
+  return "ok"
 }
 
 /**
@@ -43,16 +42,16 @@ export function getStatus(current:number,max:number): BudgetStatus{
  * qui n'existaient pas le mois précédent sont laissés tels quels. Fonction pure.
  */
 export function planCarryOver(budgets: Budget[], month: string) {
-	const current = new Map(budgets.filter((b) => b.month === month).map((b) => [b.categoryId, b]))
-	const creations: Omit<Budget, "id">[] = []
-	const updates: Pick<Budget, "id" | "capCents">[] = []
+  const current = new Map(budgets.filter((b) => b.month === month).map((b) => [b.categoryId, b]))
+  const creations: Omit<Budget, "id">[] = []
+  const updates: Pick<Budget, "id" | "capCents">[] = []
 
-	for (const { categoryId, capCents } of budgets.filter((b) => b.month === shiftMonth(month, -1))) {
-		const existing = current.get(categoryId)
-		if (!existing) creations.push({ categoryId, month, capCents })
-		else if (existing.capCents !== capCents) updates.push({ id: existing.id, capCents })
-	}
-	return { creations, updates }
+  for (const { categoryId, capCents } of budgets.filter((b) => b.month === shiftMonth(month, -1))) {
+    const existing = current.get(categoryId)
+    if (!existing) creations.push({ categoryId, month, capCents })
+    else if (existing.capCents !== capCents) updates.push({ id: existing.id, capCents })
+  }
+  return { creations, updates }
 }
 
 /**
@@ -63,14 +62,14 @@ export function planCarryOver(budgets: Budget[], month: string) {
  * @param operations - Le jeu complet d'opérations de l'utilisateur
  * @returns `over` : budgets dépassés ; `warning` : budgets à surveiller
  */
-export function groupBudgetsByAlert(budgets:Budget[],operations:Operation[]){
-	const over : Budget[] = []
-	const warning : Budget[] = []
+export function groupBudgetsByAlert(budgets: Budget[], operations: Operation[]) {
+  const over: Budget[] = []
+  const warning: Budget[] = []
 
-	for (const b of budgets) {
-		const status = getStatus(getSpentCents(b,operations), b.capCents)
-		if (status === "over") over.push(b)
-		else if (status === "warning") warning.push(b)
-	}
-	return { over, warning}
+  for (const b of budgets) {
+    const status = getStatus(getSpentCents(b, operations), b.capCents)
+    if (status === "over") over.push(b)
+    else if (status === "warning") warning.push(b)
+  }
+  return { over, warning }
 }

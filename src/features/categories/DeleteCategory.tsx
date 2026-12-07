@@ -62,7 +62,9 @@ export function DeleteCategory({ category, fallback, onDeleted }: DeleteCategory
   return (
     <>
       {failed ? (
-        <p role="alert" className="mt-3 text-sm text-destructive">La suppression a échoué, réessayez.</p>
+        <p role="alert" className="mt-3 text-sm text-destructive">
+          La suppression a échoué, réessayez.
+        </p>
       ) : null}
       <AlertDialog>
         <AlertDialogTrigger asChild>

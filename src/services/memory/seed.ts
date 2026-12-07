@@ -105,9 +105,7 @@ export function createDemoData(now: Date = new Date()): UserData {
     },
   )
 
-  const budgets: Budget[] = [
-    { id: "budget-seed-food", categoryId: food, month: currentMonth, capCents: 10000 },
-  ]
+  const budgets: Budget[] = [{ id: "budget-seed-food", categoryId: food, month: currentMonth, capCents: 10000 }]
 
   return { categories, operations, budgets }
 }

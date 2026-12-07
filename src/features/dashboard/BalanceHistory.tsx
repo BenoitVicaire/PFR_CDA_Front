@@ -34,7 +34,14 @@ export function BalanceHistory({ operations, endMonth }: BalanceHistoryProps) {
       <ChartContainer config={CHART_CONFIG} className="mt-3 aspect-auto h-48 w-full">
         <LineChart data={data} accessibilityLayer={false} margin={{ top: 8, right: 8 }}>
           <CartesianGrid vertical={false} />
-          <XAxis dataKey="month" tickFormatter={shortMonth} tickLine={false} axisLine={false} tickMargin={8} fontSize={10} />
+          <XAxis
+            dataKey="month"
+            tickFormatter={shortMonth}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            fontSize={10}
+          />
           <YAxis tickFormatter={euros} tickLine={false} axisLine={false} width={64} fontSize={10} />
           {/* La ligne du zéro sépare les mois en excédent des mois en déficit. */}
           <ReferenceLine y={0} stroke="var(--muted-foreground)" />
@@ -54,14 +61,18 @@ export function BalanceHistory({ operations, endMonth }: BalanceHistoryProps) {
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Mois</TableHead>
-            <TableHead scope="col" className="text-right">Solde</TableHead>
+            <TableHead scope="col" className="text-right">
+              Solde
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {/* Le mois le plus récent d'abord : c'est celui qu'on cherche. */}
           {data.toReversed().map(({ month, cents }) => (
             <TableRow key={month}>
-              <TableHead scope="row" className="font-normal first-letter:uppercase">{formatMonth(month)}</TableHead>
+              <TableHead scope="row" className="font-normal first-letter:uppercase">
+                {formatMonth(month)}
+              </TableHead>
               <TableCell className={cn("text-right", cents < 0 && "text-destructive", cents > 0 && "text-success")}>
                 {signed(cents)}
               </TableCell>
