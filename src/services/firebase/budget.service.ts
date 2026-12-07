@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, updateDoc, query, where } from "firebase/firestore"
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, updateDoc, query, where, writeBatch } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import type { BudgetService } from "../budget-service"
 import type { Budget } from "@/types/budget"
@@ -31,5 +31,13 @@ export const firebaseBudgetService: BudgetService = {
 
 	async delete(userId, budgetId){
 		await deleteDoc(doc(db, "users", userId, "budgets", budgetId))
+	},
+
+	async saveMany(userId, creations, updates){
+		// Un lot Firestore est atomique ; il accepte 500 écritures, bien plus qu'un budget par catégorie.
+		const batch = writeBatch(db)
+		creations.forEach((data) => batch.set(doc(budgetsRef(userId)), data))
+		updates.forEach(({ id, capCents }) => batch.update(doc(db, "users", userId, "budgets", id), { capCents }))
+		await batch.commit()
 	}
 }

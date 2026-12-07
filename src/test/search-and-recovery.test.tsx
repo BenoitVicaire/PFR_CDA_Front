@@ -59,7 +59,7 @@ describe("mois sans budget (US-014)", () => {
     const { router, user } = await renderApp("/budgets")
     await screen.findByRole("link", { name: "Modifier" })
 
-    await user.click(screen.getByRole("button", { name: /\d{4}$/ }))
+    await user.click(screen.getByRole("button", { name: /^\S+ \d{4}$/ }))
     await user.click(await screen.findByRole("button", { name: "Année précédente" }))
     await user.click(screen.getByRole("button", { name: "Jan" }))
 
