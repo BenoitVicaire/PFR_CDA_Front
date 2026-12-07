@@ -56,8 +56,8 @@ export function PrivacyPolicyPage() {
           autre demande, écrivez à l'adresse de contact ci-dessus.
         </p>
         <p>
-          Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (3 place de Fontenoy,
-          TSA 80715, 75334 Paris Cedex 07) ou déposer une plainte sur{" "}
+          Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (3 place de Fontenoy, TSA
+          80715, 75334 Paris Cedex 07) ou déposer une plainte sur{" "}
           <a href="https://www.cnil.fr/fr/plaintes" className="text-info underline underline-offset-4">
             cnil.fr
           </a>

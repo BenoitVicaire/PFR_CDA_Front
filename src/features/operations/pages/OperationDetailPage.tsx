@@ -98,7 +98,9 @@ export function OperationDetailPage() {
             />
 
             {deleteError ? (
-              <p role="alert" className="mt-3 text-sm text-destructive">{deleteError}</p>
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {deleteError}
+              </p>
             ) : null}
 
             <AlertDialog>

@@ -5,6 +5,6 @@ import type { CategoryService } from "@/services/category-service"
 export async function seedDefaultCategories(categoryService: CategoryService, userId: string) {
   await categoryService.createMany(
     userId,
-    DEFAULT_CATEGORIES.map((category) => ({ ...category, isDefault: true }))
+    DEFAULT_CATEGORIES.map((category) => ({ ...category, isDefault: true })),
   )
 }

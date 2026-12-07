@@ -11,26 +11,26 @@ export interface Budget {
 
 export type BudgetStatus = "ok" | "warning" | "over"
 
-export type BudgetElementProps={
-	budget: Budget
-	category?: Category
-	spentCents: number
+export type BudgetElementProps = {
+  budget: Budget
+  category?: Category
+  spentCents: number
 }
-export type BudgetBalanceProps={
-	status: BudgetStatus
-	remainingCents: number
-}
-
-export interface BudgetFormProps{
-	defaultValues?: Partial<BudgetFormInput>
-	submitLabel: string
-	editMode?: boolean
-	onSubmit: (values: BudgetFormValues) => Promise<void>
-	onCancel: () => void
+export type BudgetBalanceProps = {
+  status: BudgetStatus
+  remainingCents: number
 }
 
-export interface OverBudgetAlertProps{
-	over : Budget[]
-	warning : Budget[]
-	operations: Operation[]
+export interface BudgetFormProps {
+  defaultValues?: Partial<BudgetFormInput>
+  submitLabel: string
+  editMode?: boolean
+  onSubmit: (values: BudgetFormValues) => Promise<void>
+  onCancel: () => void
+}
+
+export interface OverBudgetAlertProps {
+  over: Budget[]
+  warning: Budget[]
+  operations: Operation[]
 }

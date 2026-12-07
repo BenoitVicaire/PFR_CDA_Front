@@ -1,6 +1,9 @@
 /** Texte sans casse ni accents, pour comparer ou rechercher (« Épicerie » → « epicerie »). */
 export function normalizeText(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
 }
 
 /**

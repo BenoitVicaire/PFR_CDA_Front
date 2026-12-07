@@ -4,7 +4,10 @@ import { Button } from "@/components/ui/button"
 /** Error boundary du routeur (ENF-F03) : affichée à la place d'un écran dont le rendu a échoué. */
 export function ErrorPage() {
   return (
-    <StatusPage title="Une erreur est survenue" message="Cette page n'a pas pu s'afficher. Vos données ne sont pas perdues.">
+    <StatusPage
+      title="Une erreur est survenue"
+      message="Cette page n'a pas pu s'afficher. Vos données ne sont pas perdues."
+    >
       <Button type="button" onClick={() => window.location.reload()}>
         Réessayer
       </Button>

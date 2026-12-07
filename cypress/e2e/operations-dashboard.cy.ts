@@ -12,12 +12,16 @@ describe("Opérations : impact sur le dashboard et les budgets (US-006, US-016)"
   })
 
   it("CT-OP-17 : met à jour le total des dépenses du mois après une saisie", () => {
-    cy.contains("p", /^Dépenses$/).next().should("contain", "800,00")
+    cy.contains("p", /^Dépenses$/)
+      .next()
+      .should("contain", "800,00")
 
     addExpense("45.50", "Courses du mois")
     cy.navigateTo("Dashboard")
 
-    cy.contains("p", /^Dépenses$/).next().should("contain", "845,50")
+    cy.contains("p", /^Dépenses$/)
+      .next()
+      .should("contain", "845,50")
   })
 
   it("CT-BUD-01 : signale un budget dépassé sur le dashboard", () => {

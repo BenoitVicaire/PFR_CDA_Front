@@ -8,7 +8,10 @@ describe("Statistiques", () => {
     cy.get(".recharts-line-curve").should("be.visible")
     cy.get("table tbody tr").should("have.length", 12)
     // Mois en cours : 2 000 € de salaire moins 800 € de loyer.
-    cy.get("table tbody tr").first().invoke("text").should("match", /\+1\s200,00\s€/)
+    cy.get("table tbody tr")
+      .first()
+      .invoke("text")
+      .should("match", /\+1\s200,00\s€/)
   })
 
   it("CT-STAT-02 : classe les dépenses du mois avec montant, pourcentage et barre", () => {

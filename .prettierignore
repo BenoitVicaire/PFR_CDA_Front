@@ -1,0 +1,19 @@
+# Générés ou produits par les outils.
+dist
+coverage
+pnpm-lock.yaml
+cypress/downloads
+cypress/screenshots
+
+# Composants shadcn : laissés tels que générés, pour rester comparables au registre.
+src/components/ui
+
+# Documentation : les tableaux du plan de test sont tenus à la main.
+*.md
+
+# Fichiers d'outillage des assistants.
+.agents
+.claude
+.mcp.json
+pnpm-workspace.yaml
+components.json

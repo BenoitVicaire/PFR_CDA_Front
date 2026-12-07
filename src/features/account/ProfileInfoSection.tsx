@@ -45,7 +45,9 @@ export function ProfileInfoSection() {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-3">
         <FieldGroup className="gap-4">
           <Field data-invalid={!!errors.displayName}>
-            <FieldLabel htmlFor="displayName" className="text-primary">Nom d'affichage</FieldLabel>
+            <FieldLabel htmlFor="displayName" className="text-primary">
+              Nom d'affichage
+            </FieldLabel>
             <Input
               id="displayName"
               autoComplete="nickname"
@@ -56,7 +58,9 @@ export function ProfileInfoSection() {
           </Field>
           {fixedFields.map(({ id, label, value }) => (
             <Field key={id}>
-              <FieldLabel htmlFor={id} className="text-primary">{label}</FieldLabel>
+              <FieldLabel htmlFor={id} className="text-primary">
+                {label}
+              </FieldLabel>
               <Input id={id} value={value} readOnly className="bg-muted text-muted-foreground" />
             </Field>
           ))}

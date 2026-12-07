@@ -44,7 +44,5 @@ export function getExpensesByCategory(operations: Operation[], month: YearMonth)
     if (operation.deletedAt || operation.type !== "expense" || !operation.date.startsWith(month)) continue
     totals.set(operation.categoryId, (totals.get(operation.categoryId) ?? 0) + operation.amountCents)
   }
-  return [...totals]
-    .map(([categoryId, cents]) => ({ categoryId, cents }))
-    .sort((a, b) => b.cents - a.cents)
+  return [...totals].map(([categoryId, cents]) => ({ categoryId, cents })).sort((a, b) => b.cents - a.cents)
 }

@@ -76,7 +76,6 @@ export const routes: RouteObject[] = [
               { path: "/profil", element: <ProfilePage /> },
               // Paramètres fusionnés avec le Profil (docs/choix-profil-parametres.md).
               { path: "/parametres", element: <Navigate to="/profil" replace /> },
-			  
             ],
           },
         ],
