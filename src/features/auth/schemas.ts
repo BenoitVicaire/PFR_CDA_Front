@@ -25,6 +25,12 @@ export const registerSchema = z
 
 export type RegisterFormValues = z.infer<typeof registerSchema>
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().min(1, "Email requis").email("Email invalide"),
+})
+
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>
+
 export const loginSchema = z.object({
   email: z.string().min(1, "Email requis").email("Email invalide"),
   password: z.string().min(1, "Mot de passe requis"),

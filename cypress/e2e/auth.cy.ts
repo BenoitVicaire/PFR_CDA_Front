@@ -14,6 +14,24 @@ function setFailingServices(failing: boolean) {
   })
 }
 
+describe("Mot de passe oublié (US-003, EF-A04)", () => {
+  function askLink(email: string) {
+    cy.visit("/connexion")
+    cy.contains("a", "Mot de passe oublié ?").click()
+    cy.get("#email").type(email)
+    cy.contains("button", "Recevoir le lien").click()
+    cy.get('[role="status"]').should("contain", "Si un compte existe pour cette adresse")
+  }
+
+  it("CT-AUTH-07 : confirme l'envoi pour une adresse connue", () => {
+    askLink("marc@example.com")
+  })
+
+  it("CT-AUTH-08 : donne la même réponse pour une adresse inconnue", () => {
+    askLink("inconnu@example.com")
+  })
+})
+
 describe("Authentification (prérequis du fil rouge)", () => {
   it("CT-AUTH-01 : connecte l'utilisateur avec des identifiants valides", () => {
     cy.visit("/connexion")

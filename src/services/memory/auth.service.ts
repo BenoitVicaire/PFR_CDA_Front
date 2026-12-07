@@ -79,7 +79,11 @@ export const firebaseAuthService: AuthService = {
     setCurrentUser(null)
   },
 
-  async sendPasswordReset() {},
+  async sendPasswordReset(email) {
+    // Aucun e-mail en mémoire ; comme Firebase, une adresse inconnue est signalée par un code d'erreur.
+    if ((window as Window & { e2eFailServices?: boolean }).e2eFailServices) throw new Error("Panne simulée")
+    if (!accounts.has(email)) throw new FirebaseError("auth/user-not-found", "User not found")
+  },
 
   async deleteAccount(password) {
     const account = currentUser ? accounts.get(currentUser.email) : undefined
