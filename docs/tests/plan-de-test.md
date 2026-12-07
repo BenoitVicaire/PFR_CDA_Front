@@ -25,14 +25,17 @@ Ce document décrit comment la fonctionnalité centrale de l'application, la ges
 | EF-B03 | US-009 | Liste, filtres, tri et pagination |
 | | US-014 | Un seul budget par catégorie et par mois |
 | EF-E01 | US-016 | Alertes de budget : répercussion des saisies, détail des dépassements |
-| EF-G02 | US-022 | Accès aux documents légaux |
-| ENF-F03 | | Signalement des erreurs de chargement et de suppression |
+| EF-A05 | US-005 | Suppression du compte confirmée par mot de passe |
+| EF-G01 | US-021 | Export des données en JSON |
+| EF-G02 | US-022 | Accès aux documents légaux et rubriques exigées |
+| ENF-F03 | | Erreurs de chargement et de suppression, pages 404 et erreur |
 | ENF-U01, ENF-U04 | | Accessibilité WCAG 2.1 AA des écrans |
 | ENF-C02 | | Affichage et navigation sur petit écran |
 
 ### 2.2 Hors périmètre de cette version
 
-- Réinitialisation du mot de passe, suppression de compte et export RGPD.
+- Réinitialisation du mot de passe.
+- E-mail de confirmation de suppression du compte (US-005) : il demande un serveur, non développé.
 - Gestion des catégories personnalisées, modification d'un budget et création réussie d'un budget.
 - Recherche dans les libellés (EF-B04), non encore développée.
 - Purge des opérations supprimées au bout de 30 jours (traitement côté serveur).
@@ -173,6 +176,8 @@ Préconditions communes : utilisateur connecté, panne simulée avant l'action.
 | CT-ERR-02 | ENF-F03 | E | Supprimer un budget | « La suppression a échoué », l'utilisateur reste sur la page | `errors.cy.ts` |
 | CT-ERR-03 | ENF-F03 | E | Ouvrir le dashboard, les opérations ou les catégories (3 exécutions) | Message d'erreur propre à la page et bouton « Réessayer » | `errors.cy.ts` |
 | CT-ERR-04 | ENF-F03 | E | Supprimer une opération | « La suppression a échoué », l'utilisateur reste sur la page | `errors.cy.ts` |
+| CT-ERR-05 | ENF-F03 | E | Ouvrir une adresse inconnue puis suivre le lien de retour | Page « Page introuvable », retour à l'accueil | `status-pages.cy.ts` |
+| CT-ERR-06 | ENF-F03 | E | Provoquer une exception pendant l'affichage du dashboard | Page « Une erreur est survenue », « Réessayer » et lien d'accueil | `status-pages.cy.ts` |
 
 ### 5.8 Navigation, liens légaux et petits écrans
 
@@ -182,6 +187,8 @@ Préconditions communes : utilisateur connecté, panne simulée avant l'action.
 | CT-NAV-02 | ENF-C02, EF-A02 | N | Sur mobile, se déconnecter par le menu | Redirection vers `/connexion` | `navigation.cy.ts` |
 | CT-LEG-01 | US-022, EF-G02 | N | Lire le consentement à l'inscription | Liens vers les mentions légales et la politique de confidentialité | `legal.cy.ts` |
 | CT-LEG-02 | US-022, EF-G02 | N | Ouvrir la connexion puis l'espace privé | Pied de page avec les liens légaux | `legal.cy.ts` |
+| CT-LEG-03 | US-022, EF-G02 | N | Ouvrir les mentions légales sans compte | Rubriques « Éditeur » et « Hébergement » | `legal.cy.ts` |
+| CT-LEG-04 | US-022, EF-G02 | N | Ouvrir la politique de confidentialité | Finalités et base légale, durée de conservation, droits, CNIL | `legal.cy.ts` |
 | CT-RESP-01 | ENF-C02 | L | Afficher la liste des opérations à 320 px | Aucun défilement horizontal du tableau, montants et pagination à l'écran | `responsive.cy.ts` |
 | CT-RESP-02 | ENF-C02 | L | Afficher les budgets à 320 px | Le bouton « Ajouter un budget » reste à l'écran | `responsive.cy.ts` |
 
@@ -197,7 +204,19 @@ Préconditions communes : utilisateur connecté, panne simulée avant l'action.
 | CT-DASH-06 | US-017 | N | Lire l'alternative textuelle du graphique mensuel | 12 mois, 800,00 € sur le mois courant | `dashboard.cy.ts` |
 | CT-DASH-07 | US-006, ENF-U03 | N | Utiliser « Nouvelle opération » dans l'en-tête | Formulaire de saisie ouvert | `dashboard.cy.ts` |
 
-### 5.10 Accessibilité
+### 5.10 Profil
+
+Préconditions communes : compte de démonstration connecté, page Profil affichée.
+
+| ID | Exigence | Type | Scénario | Résultat attendu | Spec |
+|---|---|---|---|---|---|
+| CT-PRF-01 | US-021, EF-G01 | N | Exporter ses données | Fichier JSON : profil sans mot de passe, 12 catégories, 30 opérations, 1 budget | `profile.cy.ts` |
+| CT-PRF-02 | US-021, ENF-F03 | E | Exporter pendant une panne | « L'export a échoué » | `profile.cy.ts` |
+| CT-PRF-03 | US-005, EF-A05 | E | Confirmer la suppression avec un mauvais mot de passe | « Mot de passe incorrect », le compte est conservé | `profile.cy.ts` |
+| CT-PRF-04 | US-005, EF-A05 | N | Confirmer avec le bon mot de passe puis tenter de se reconnecter | Retour à la connexion avec confirmation, reconnexion refusée | `profile.cy.ts` |
+| CT-PRF-05 | US-005 | N | Ouvrir la confirmation puis annuler | Fenêtre fermée, rien n'est supprimé | `profile.cy.ts` |
+
+### 5.11 Accessibilité
 
 | ID | Exigence | Type | Scénario | Résultat attendu | Spec |
 |---|---|---|---|---|---|
@@ -227,6 +246,7 @@ Les cas suivants analysent les règles WCAG 2.1 A et AA, contraste compris.
 | CT-A11Y-19 | ENF-U01 | E | Messages de validation de l'inscription | Aucune violation | `accessibility-screens.cy.ts` |
 | CT-A11Y-20 | ENF-U01 | N | Sur mobile, dashboard puis page Profil atteinte par le menu | Aucune violation | `accessibility-screens.cy.ts` |
 | CT-A11Y-21 | ENF-U01 | E | Message d'échec de chargement | Aucune violation | `accessibility-screens.cy.ts` |
+| CT-A11Y-22 | ENF-U01 | N | Page Profil, puis confirmation de suppression ouverte | Aucune violation | `accessibility-screens.cy.ts` |
 
 ## 6. Critères d'entrée et de sortie
 
@@ -262,7 +282,9 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 | ENF-U04 | Le contrôle de contraste a révélé des textes sous le ratio 4,5:1 exigé par WCAG AA : `--muted-foreground` (#9E9E9E, 2,7:1 sur blanc), le orange d'avertissement utilisé comme couleur de texte (#E68A00, 2,6:1) et `--destructive` sur fond gris (#D93636 sur #F5F5F5, 4,3:1). | Corrigé dans `src/index.css` : `--muted-foreground` #666666 (5,3:1 sur #F5F5F5) et `--destructive` #C62828 (5,2:1). Pour le orange, deux tokens distincts : `--warning-500` #E68A00 conservé pour les fonds, barres et bordures, `--warning-700` #9A5700 pour le texte sur fond clair (5,1:1 sur #FFF3E0) et `--warning-foreground` #3B2300 pour le texte posé sur un fond orange (5,6:1). Les tokens de la maquette P4-05 sont à mettre à jour en conséquence. |
 | ENF-U04 | Une première correction avait assombri le orange pour tous ses usages : les badges et barres de budget devenaient bruns et leur texte illisible. Détecté à la relecture visuelle, pas par axe, qui ne juge que les ratios. | Séparation des tokens (voir ligne précédente) et ajout de CT-A11Y-12 et CT-A11Y-13 sur l'état « à surveiller ». Le contrôle visuel reste nécessaire en complément. |
 | ENF-U04 | Les barres de progression des budgets n'avaient pas de nom accessible. | Corrigé : `aria-label` ajouté sur le dashboard et sur les cartes de budget. |
-| Général | Les données sont en mémoire : aucun test ne valide la persistance réelle. L'écriture groupée des catégories et la suppression du compte après un échec d'inscription ne sont testées que sur le service en mémoire. | À vérifier à la main avec Firebase. Voir section 9. |
+| Général | Les données sont en mémoire : aucun test ne valide la persistance réelle. L'écriture groupée des catégories, l'annulation du compte après un échec d'inscription et la suppression du compte (US-005) ne sont testées que sur le service en mémoire. | À vérifier à la main avec Firebase. Voir section 9. |
+| US-005 | L'e-mail de confirmation de suppression n'est pas envoyé. | À faire avec l'API. |
+| US-022 | Le nom de l'éditeur, le contact, l'hébergeur et la région de la base sont affichés « à compléter ». | À renseigner avant toute mise en ligne. |
 | EF-C02 | La suppression d'une catégorie par défaut est refusée par le service, mais aucun écran de suppression n'existe et les règles Firestore ne l'interdisent pas côté serveur. | Pas de cas de test pour le moment. La protection côté serveur est à prévoir avec l'API. |
 | ENF-C02 | À 320 px, une première correction validée par la mesure laissait le symbole « € » coupé dans la liste, et la fenêtre d'alertes débordait. Détecté sur captures d'écran. | Corrigé ; CT-RESP-01 contrôle l'absence de défilement dans le tableau. La fenêtre d'alertes n'a pas de cas automatisé à 320 px. |
 | Général | La CI est passée au rouge quand l'image GitHub a adopté Chrome 158, que Cypress 16.2.0 ne gérait pas (`* is not a valid URL`). Les contrôles locaux ne pouvaient pas le détecter. | Cypress monté en 16.3.0. |
@@ -272,7 +294,7 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 1. Tests d'intégration avec les émulateurs Firebase, tant que Firebase reste le backend.
 2. Tests unitaires (Vitest) de la logique pure : calcul des seuils de budget (`getStatus`, `groupBudgetsByAlert`), conversion des montants en centimes, schémas Zod.
 3. Tests d'API (PHPUnit) sur le backend Laravel, puis quelques parcours E2E exécutés contre l'API réelle.
-4. Extension à la gestion des catégories, à la modification des budgets et au profil.
+4. Extension à la gestion des catégories et à la modification des budgets.
 
 ## 10. Résultats d'exécution
 
@@ -283,4 +305,4 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 | Locale, 26/11/2026 | Windows, Electron et Chrome 157 (headless) | 73 exécutions sur 73 passées sur chaque navigateur, moins de 2 minutes par campagne |
 | Intégration continue, `main` après la PR n°85 | Ubuntu, Chrome et Firefox | Succès sur les deux navigateurs |
 
-Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et CT-A11Y-16 sont rejoués sur plusieurs pages. Après l'ajout des cas CT-DASH et CT-OP-21, la suite compte 81 exécutions pour 70 identifiants (succès en local sur Electron, 07/12/2026).
+Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et CT-A11Y-16 sont rejoués sur plusieurs pages. Après l'ajout des cas CT-DASH et CT-OP-21, la suite compte 81 exécutions pour 70 identifiants (succès en local sur Electron, 07/12/2026). Avec le profil, les documents légaux et les pages d'erreur : 91 exécutions pour 80 identifiants (succès en local sur Electron, 07/12/2026).
