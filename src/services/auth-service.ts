@@ -9,6 +9,8 @@ export interface AuthService {
   register(email: string, password: string, displayName: string): Promise<User>
   login(email: string, password: string, options?: { rememberMe?: boolean }): Promise<void>
   logout(): Promise<void>
+  /** Change le nom d'affichage du compte connecté (US-004, EF-A03). */
+  updateDisplayName(displayName: string): Promise<void>
   sendPasswordReset(email: string): Promise<void>
   /**
    * Vérifie le mot de passe, supprime toutes les données puis le compte connecté (US-005, EF-A05).
