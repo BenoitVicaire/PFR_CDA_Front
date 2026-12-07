@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 
 import { LoadError } from "@/components/LoadError"
 import { MonthPicker } from "@/components/MonthPicker"
@@ -26,8 +26,10 @@ export function OperationsListPage() {
   const { categories, categoryById, loading: categoriesLoading, error: categoriesError } = useCategories()
 
   const [typeFilter, setTypeFilter] = useState<"all" | "income" | "expense">("all")
-  const [categoryFilter, setCategoryFilter] = useState<string>("all")
-  const [monthFilter, setMonthFilter] = useState<string>("")
+  // Filtres initiaux transmis par la légende du camembert du dashboard (EF-F03).
+  const initialFilters = useLocation().state as { categoryId?: string; month?: string } | null
+  const [categoryFilter, setCategoryFilter] = useState<string>(initialFilters?.categoryId ?? "all")
+  const [monthFilter, setMonthFilter] = useState<string>(initialFilters?.month ?? "")
   const [sort, setSort] = useState<SortOption>("date-desc")
   const [page, setPage] = useState(1)
 

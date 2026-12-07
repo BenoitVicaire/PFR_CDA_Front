@@ -38,6 +38,13 @@ describe("Dashboard (US-017, EF-F01)", () => {
     cy.contains("Aucun budget pour ce mois.").should("be.visible")
   })
 
+  it("CT-DASH-05 : la légende du camembert ouvre la liste filtrée", () => {
+    cy.contains("h2", "Répartition des dépenses").parent().contains("a", "Logement").should("contain", "100 %").click()
+
+    cy.location("pathname").should("eq", "/operations")
+    cy.get("tbody tr").should("have.length", 1).and("contain", "Loyer")
+  })
+
   it("CT-DASH-01 : change de mois et recalcule les totaux", () => {
     cy.contains("p", /^Revenus$/).next().should("contain", "000,00")
     cy.get('button[aria-label="Mois suivant"]').should("be.disabled")

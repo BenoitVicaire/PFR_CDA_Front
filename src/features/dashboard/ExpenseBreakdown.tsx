@@ -1,41 +1,75 @@
+import { Link } from "react-router-dom"
 import { Cell, Pie, PieChart } from "recharts"
 
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
+import { getExpensesByCategory } from "@/features/dashboard/dashboard-utils"
+import { formatCents } from "@/lib/format"
+import type { Category, Operation } from "@/types"
 
-// Données de démonstration, remplacées par leur issue dédiée.
-const EXPENSE_BREAKDOWN = [
-  { name: "Logement", value: 42, fill: "var(--category-9)" },
-  { name: "Alimentation", value: 12, fill: "var(--category-2)" },
-  { name: "Loisirs", value: 25, fill: "var(--category-3)" },
-  { name: "Factures", value: 21, fill: "var(--category-1)" },
-]
+const CHART_CONFIG = { amount: { label: "Dépenses" } } satisfies ChartConfig
 
-const CHART_CONFIG = {
-  amount: { label: "Dépenses" },
-} satisfies ChartConfig
+interface ExpenseBreakdownProps {
+  operations: Operation[]
+  month: string
+  categoryById: Map<string, Category>
+}
 
-export function ExpenseBreakdown() {
+/**
+ * Camembert des dépenses du mois (US-019, EF-F03). La légende donne nom, montant et pourcentage
+ * en texte, et chaque ligne ouvre la liste des opérations filtrée sur la catégorie et le mois.
+ */
+export function ExpenseBreakdown({ operations, month, categoryById }: ExpenseBreakdownProps) {
+  const expenses = getExpensesByCategory(operations, month)
+  const total = expenses.reduce((sum, expense) => sum + expense.cents, 0)
+  const slices = expenses.map((expense) => {
+    const category = categoryById.get(expense.categoryId)
+    return {
+      ...expense,
+      name: category?.name ?? "Catégorie inconnue",
+      fill: category ? `var(--${category.color})` : "var(--muted-foreground)",
+      percent: Math.round((expense.cents / total) * 100),
+    }
+  })
+
   return (
-      <section className="rounded-xl border border-border bg-card p-4">
-        <h2 className="text-base font-semibold text-primary">Répartition des dépenses</h2>
-        <ChartContainer config={CHART_CONFIG} className="mx-auto mt-2 aspect-square max-h-40">
-          <PieChart>
-            <Pie data={EXPENSE_BREAKDOWN} dataKey="value" nameKey="name" innerRadius={50} outerRadius={70}>
-              {EXPENSE_BREAKDOWN.map((entry) => (
-                <Cell key={entry.name} fill={entry.fill} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ChartContainer>
-        <div className="mt-3 flex flex-col gap-2">
-          {EXPENSE_BREAKDOWN.map((entry) => (
-            <div key={entry.name} className="flex items-center gap-2 text-sm">
-              <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: entry.fill }} />
-              <p className="flex-1 text-primary">{entry.name}</p>
-              <p className="font-semibold text-primary">{entry.value} %</p>
-            </div>
-          ))}
-        </div>
-      </section>
+    <section className="rounded-xl border border-border bg-card p-4">
+      <h2 className="text-base font-semibold text-primary">Répartition des dépenses</h2>
+      {slices.length === 0 ? (
+        <p className="mt-3 text-sm text-muted-foreground">Aucune dépense ce mois-ci.</p>
+      ) : (
+        <>
+          <ChartContainer config={CHART_CONFIG} className="mx-auto mt-2 aspect-square max-h-40">
+            <PieChart>
+              {/* rootTabIndex -1 : le clavier passe par la légende, qui porte l'information. */}
+              <Pie data={slices} dataKey="cents" nameKey="name" innerRadius={50} outerRadius={70} rootTabIndex={-1}>
+                {slices.map((slice) => (
+                  <Cell key={slice.categoryId} fill={slice.fill} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ChartContainer>
+          <ul className="mt-3 flex flex-col gap-1">
+            {slices.map((slice) => (
+              <li key={slice.categoryId}>
+                <Link
+                  to="/operations"
+                  state={{ categoryId: slice.categoryId, month }}
+                  className="flex items-center gap-2 rounded-md py-1 text-sm hover:bg-muted"
+                >
+                  <span
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: slice.fill }}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-primary">{slice.name}</span>
+                  <span className="text-muted-foreground">{formatCents(slice.cents)}</span>
+                  <span className="w-12 text-right font-semibold text-primary">{slice.percent} %</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   )
 }

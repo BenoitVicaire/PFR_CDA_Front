@@ -68,7 +68,7 @@ export function DashboardPage() {
           <BalanceCard operations={operations} month={month} />
           <OverBudgetAlert {...groupBudgetsByAlert(monthBudgets, operations)} operations={operations} />
           <BudgetProgress budgets={monthBudgets} operations={operations} categoryById={categoryById} />
-          <ExpenseBreakdown />
+          <ExpenseBreakdown operations={operations} month={month} categoryById={categoryById} />
           <MonthlyExpenses />
           <RecentOperations operations={operations} month={month} categoryById={categoryById} />
         </>
