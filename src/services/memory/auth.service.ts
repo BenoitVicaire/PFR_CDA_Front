@@ -6,7 +6,7 @@ import type { User } from "@/types"
 
 import { firebaseCategoryService } from "./category.service"
 import { DEMO_USER } from "./seed"
-import { nextId } from "./store"
+import { deleteUserData, nextId } from "./store"
 
 interface Account {
   user: User
@@ -76,4 +76,14 @@ export const firebaseAuthService: AuthService = {
   },
 
   async sendPasswordReset() {},
+
+  async deleteAccount(password) {
+    const account = currentUser ? accounts.get(currentUser.email) : undefined
+    if (!account || account.password !== password) {
+      throw new FirebaseError("auth/invalid-credential", "Invalid credential")
+    }
+    deleteUserData(account.user.id)
+    accounts.delete(account.user.email)
+    setCurrentUser(null)
+  },
 }

@@ -21,6 +21,11 @@ export function getUserData(userId: string): UserData {
   return data
 }
 
+export function deleteUserData(userId: string) {
+  getUserData(userId) // lève la même panne simulée que les autres accès
+  dataByUser.delete(userId)
+}
+
 /** Génère un identifiant unique, à la manière d'un identifiant de document Firestore. */
 export function nextId(prefix: string): string {
   sequence += 1

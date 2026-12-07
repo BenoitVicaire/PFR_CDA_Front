@@ -15,7 +15,7 @@ import { loginSchema, type LoginFormValues } from "@/features/auth/schemas"
 import { useAuth } from "@/hooks/useAuth"
 
 export function LoginPage() {
-  const { login } = useAuth()
+  const { login, accountDeleted } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [formError, setFormError] = useState<string | null>(null)
@@ -48,6 +48,12 @@ export function LoginPage() {
           <Logo />
           <h1 className="text-2xl font-semibold text-primary">Connexion</h1>
         </div>
+
+        {accountDeleted ? (
+          <p role="status" className="w-full rounded-md border border-border bg-card p-3 text-sm text-foreground">
+            Votre compte et vos données ont été supprimés.
+          </p>
+        ) : null}
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-full">
           <FieldGroup className="gap-5">
