@@ -13,15 +13,12 @@ interface Account {
   password: string
 }
 
-const accounts = new Map<string, Account>([
-  [
-    DEMO_USER.email,
-    {
-      password: DEMO_USER.password,
-      user: { id: DEMO_USER.id, email: DEMO_USER.email, displayName: DEMO_USER.displayName, currency: "EUR" },
-    },
-  ],
-])
+const DEMO_ACCOUNT: Account = {
+  password: DEMO_USER.password,
+  user: { id: DEMO_USER.id, email: DEMO_USER.email, displayName: DEMO_USER.displayName, currency: "EUR" },
+}
+
+const accounts = new Map<string, Account>([[DEMO_USER.email, DEMO_ACCOUNT]])
 
 const listeners = new Set<(user: User | null) => void>()
 let currentUser: User | null = null
@@ -29,6 +26,13 @@ let currentUser: User | null = null
 function setCurrentUser(user: User | null) {
   currentUser = user
   listeners.forEach((listener) => listener(user))
+}
+
+/** Déconnecte et ne garde que le compte de démonstration, entre deux tests unitaires. */
+export function resetAccounts() {
+  accounts.clear()
+  accounts.set(DEMO_USER.email, DEMO_ACCOUNT)
+  setCurrentUser(null)
 }
 
 /**
