@@ -19,6 +19,15 @@ describe("Dashboard (US-017, EF-F01)", () => {
     cy.login()
   })
 
+  it("CT-DASH-03 : liste les dernières opérations réelles et ouvre leur détail", () => {
+    cy.contains("h2", "Dernières opérations").parent().within(() => {
+      cy.get("li").should("have.length", 2)
+      cy.get("li").first().should("contain", "Loyer")
+      cy.contains("a", "Loyer").click()
+    })
+    cy.location("pathname").should("eq", "/operations/op-seed-rent-current")
+  })
+
   it("CT-DASH-01 : change de mois et recalcule les totaux", () => {
     cy.contains("p", /^Revenus$/).next().should("contain", "000,00")
     cy.get('button[aria-label="Mois suivant"]').should("be.disabled")

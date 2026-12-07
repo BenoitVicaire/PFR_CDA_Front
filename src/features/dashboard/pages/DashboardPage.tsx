@@ -13,6 +13,7 @@ import { MonthlyExpenses } from "@/features/dashboard/MonthlyExpenses"
 import { MonthSwitcher } from "@/features/dashboard/MonthSwitcher"
 import { RecentOperations } from "@/features/dashboard/RecentOperations"
 import { useAuth } from "@/hooks/useAuth"
+import { useCategories } from "@/hooks/useCategories"
 import { shiftMonth, toLocalMonth } from "@/lib/date"
 import { firebaseBudgetService } from "@/services/firebase/budget.service"
 import { firebaseOperationService } from "@/services/firebase/operation.service"
@@ -20,6 +21,7 @@ import type { Budget, Operation } from "@/types"
 
 export function DashboardPage() {
   const { user } = useAuth()
+  const { categoryById, loading: categoriesLoading, error: categoriesError } = useCategories()
   const [operations, setOperations] = useState<Operation[]>([])
   const [budgets, setBudgets] = useState<Budget[]>([])
   const [loading, setLoading] = useState(true)
@@ -45,10 +47,10 @@ export function DashboardPage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-3">
       <h1 className="text-center text-2xl font-bold text-primary">Tableau de bord</h1>
-      {loading ? (
+      {loading || categoriesLoading ? (
         <Spinner className="size-6 text-primary" />
-      ) : error ? (
-        <LoadError message={error} />
+      ) : error || categoriesError ? (
+        <LoadError message={error ?? categoriesError!} />
       ) : !hasOperations ? (
         <section className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center">
           <h2 className="text-base font-semibold text-primary">Aucune opération pour l'instant</h2>
@@ -68,7 +70,7 @@ export function DashboardPage() {
           <BudgetProgress />
           <ExpenseBreakdown />
           <MonthlyExpenses />
-          <RecentOperations />
+          <RecentOperations operations={operations} month={month} categoryById={categoryById} />
         </>
       )}
     </div>
