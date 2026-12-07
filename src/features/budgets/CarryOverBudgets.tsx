@@ -77,7 +77,7 @@ export function CarryOverBudgets({ budgets, month, onDone }: CarryOverBudgetsPro
   )
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col items-start gap-1">
       {hasBudgets ? (
         <AlertDialog>
           <AlertDialogTrigger asChild>{button}</AlertDialogTrigger>

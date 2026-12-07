@@ -26,7 +26,9 @@ Ce document décrit comment la fonctionnalité centrale de l'application, la ges
 | EF-B03 | US-009 | Liste, filtres, tri et pagination |
 | EF-B04 | US-010 | Recherche dans les libellés |
 | | US-014 | Un seul budget par catégorie et par mois, mois sans budget |
+| EF-D02 | US-015 | Reconduction des budgets du mois précédent |
 | EF-E01 | US-016 | Alertes de budget : répercussion des saisies, détail des dépassements |
+| EF-F02, EF-F04 | US-018, US-020 | Statistiques : solde sur 12 mois, top 5 des catégories |
 | EF-C01 | US-012, US-013 | Création, modification et suppression des catégories |
 | EF-A05 | US-005 | Suppression du compte confirmée par mot de passe |
 | EF-G01 | US-021 | Export des données en JSON |
@@ -39,7 +41,7 @@ Ce document décrit comment la fonctionnalité centrale de l'application, la ges
 
 - Réception de l'e-mail de réinitialisation et saisie du nouveau mot de passe (assurées par Firebase).
 - E-mail de confirmation de suppression du compte (US-005) : il demande un serveur, non développé.
-- Modification d'un budget et création réussie d'un budget dans Cypress (couvertes par Vitest).
+- Création réussie d'un budget par le formulaire dans Cypress (couverte par Vitest).
 - Purge des opérations supprimées au bout de 30 jours (traitement côté serveur).
 - Tests de performance (ENF01, ENF02).
 - Intégration réelle avec Firebase (authentification, persistance, règles de sécurité).
@@ -183,6 +185,7 @@ Préconditions communes : utilisateur connecté, page `/operations` affichée av
 | CT-BUD-04 | US-016, EF-E01 | N | Dépasser un budget puis ouvrir le détail de l'alerte | Fenêtre titrée « Alertes de budget », ligne à 120 %, pas de tableau vide, aucune violation axe | `budgets.cy.ts` |
 | CT-BUD-05 | US-014 | E | Créer un second budget pour la même catégorie et le même mois | Message « Un budget existe déjà », pas d'enregistrement | `budgets.cy.ts` |
 | CT-BUD-06 | US-014, EF-D01 | L | Choisir un mois sans budget puis « Créer un budget pour ce mois » | Message « Aucun budget pour » ce mois, formulaire prérempli sur ce mois | `budgets.cy.ts` |
+| CT-BUD-07 | US-015, EF-D02 | N | Reconduire vers le mois suivant, changer le plafond, reconduire à nouveau puis annuler | Budget repris, confirmation avant écrasement, plafond modifié conservé | `budgets.cy.ts` |
 
 ### 5.7 Erreurs de chargement et de suppression
 
@@ -192,7 +195,7 @@ Préconditions communes : utilisateur connecté, panne simulée avant l'action.
 |---|---|---|---|---|---|
 | CT-ERR-01 | ENF-F03 | E | Ouvrir la page Budgets | Message d'erreur et bouton « Réessayer », aucun budget affiché | `errors.cy.ts` |
 | CT-ERR-02 | ENF-F03 | E | Supprimer un budget | « La suppression a échoué », l'utilisateur reste sur la page | `errors.cy.ts` |
-| CT-ERR-03 | ENF-F03 | E | Ouvrir le dashboard, les opérations ou les catégories (3 exécutions) | Message d'erreur propre à la page et bouton « Réessayer » | `errors.cy.ts` |
+| CT-ERR-03 | ENF-F03 | E | Ouvrir le dashboard, les opérations, les catégories ou les statistiques (4 exécutions) | Message d'erreur propre à la page et bouton « Réessayer » | `errors.cy.ts` |
 | CT-ERR-04 | ENF-F03 | E | Supprimer une opération | « La suppression a échoué », l'utilisateur reste sur la page | `errors.cy.ts` |
 | CT-ERR-05 | ENF-F03 | E | Ouvrir une adresse inconnue puis suivre le lien de retour | Page « Page introuvable », retour à l'accueil | `status-pages.cy.ts` |
 | CT-ERR-06 | ENF-F03 | E | Provoquer une exception pendant l'affichage du dashboard | Page « Une erreur est survenue », « Réessayer » et lien d'accueil | `status-pages.cy.ts` |
@@ -280,6 +283,15 @@ Les cas suivants analysent les règles WCAG 2.1 A et AA, contraste compris.
 | CT-A11Y-22 | ENF-U01 | N | Page Profil, puis confirmation de suppression ouverte | Aucune violation | `accessibility-screens.cy.ts` |
 | CT-A11Y-23 | ENF-U01 | N | Création d'une catégorie, puis modification de « Divers » | Aucune violation | `accessibility-screens.cy.ts` |
 
+### 5.13 Statistiques
+
+Préconditions communes : compte de démonstration connecté, page Statistiques affichée.
+
+| ID | Exigence | Type | Scénario | Résultat attendu | Spec |
+|---|---|---|---|---|---|
+| CT-STAT-01 | US-018, EF-F02 | N | Lire le solde des 12 derniers mois | Courbe affichée, tableau de 12 lignes, +1 200,00 € sur le mois en cours | `statistics.cy.ts` |
+| CT-STAT-02 | US-020, EF-F04 | N | Lire le top 5 des dépenses | Logement en tête avec montant, 100 % et barre nommée | `statistics.cy.ts` |
+
 ## 6. Critères d'entrée et de sortie
 
 Entrée : l'application compile (`pnpm build`) et le jeu de données de test est à jour.
@@ -318,6 +330,7 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 | ENF-U04 | Les barres de progression des budgets n'avaient pas de nom accessible. | Corrigé : `aria-label` ajouté sur le dashboard et sur les cartes de budget. |
 | Général | Les données sont en mémoire : aucun test ne valide la persistance réelle. L'écriture groupée des catégories, l'annulation du compte après un échec d'inscription et la suppression du compte (US-005) ne sont testées que sur le service en mémoire. | À vérifier à la main avec Firebase. Voir section 9. |
 | US-005 | L'e-mail de confirmation de suppression n'est pas envoyé. | À faire avec l'API. |
+| EF-D02 | L'exigence ne dit pas ce que devient un budget du mois absent du mois précédent. | Il est conservé : seuls les plafonds des catégories communes sont remplacés. |
 | EF-A04 | Le nouveau mot de passe se saisit sur la page hébergée par Firebase : la durée de validité du lien est celle de Firebase, pas l'heure prévue, et la politique d'EF-A01 ne s'y applique que si elle est configurée dans la console. La page `/mot-de-passe-reset/:token` reste à développer. | Politique à configurer dans la console ; page à faire avec l'API. |
 | US-022 | Le nom de l'éditeur, le contact, l'hébergeur et la région de la base sont affichés « à compléter ». | À renseigner avant toute mise en ligne. |
 | EF-C02 | La suppression d'une catégorie par défaut n'est pas proposée et le service la refuse, mais les règles Firestore ne l'interdisent pas côté serveur. | La protection côté serveur est à prévoir avec l'API. |
@@ -348,4 +361,4 @@ Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et C
 
 Vitest, 07/12/2026, en local : 87 tests sur 87 ; couverture de 87 % des instructions, 78 % des branches, 82 % des fonctions et 90 % des lignes.
 
-Avec les catégories, en local (07/12/2026) : 98 exécutions Cypress pour 87 identifiants, et 102 tests Vitest. Avec la recherche, le mot de passe oublié et le mois sans budget : 103 exécutions pour 92 identifiants, et 117 tests Vitest (07/12/2026, en local).
+Avec les catégories, en local (07/12/2026) : 98 exécutions Cypress pour 87 identifiants, et 102 tests Vitest. Avec la recherche, le mot de passe oublié et le mois sans budget : 103 exécutions pour 92 identifiants, et 117 tests Vitest (07/12/2026, en local). Avec la reconduction des budgets et les statistiques : 107 exécutions pour 95 identifiants, et 125 tests Vitest (07/12/2026, en local).
