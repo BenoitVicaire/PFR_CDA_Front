@@ -12,14 +12,22 @@ export function BalanceCard({ operations, month }: { operations: Operation[]; mo
   const previousBalance =
     totalTypeForMonth(operations, "income", previousMonth) - totalTypeForMonth(operations, "expense", previousMonth)
   const previousLabel = formatMonth(previousMonth).split(" ")[0]
+  // Un solde nul ou stable n'est ni une bonne ni une mauvaise nouvelle : couleur neutre.
+  const balanceClass = balance > 0 ? "text-success" : balance < 0 ? "text-destructive" : "text-primary"
+  const trend =
+    balance > previousBalance
+      ? { arrow: "↑", className: "text-success" }
+      : balance < previousBalance
+        ? { arrow: "↓", className: "text-destructive" }
+        : { arrow: "=", className: "text-muted-foreground" }
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">
       <h2 className="text-sm text-muted-foreground">Solde</h2>
       <div className="flex items-center gap-2">
-        <p className={`text-3xl font-bold ${balance > 0 ? "text-success" : "text-destructive"}`}>{formatCents(balance)}</p>
-        <p className={`text-xs font-medium ${balance > previousBalance ? "text-success" : "text-destructive"}`}>
-          {balance > previousBalance ? "↑" : "↓"} vs {previousLabel}
+        <p className={`text-3xl font-bold ${balanceClass}`}>{formatCents(balance)}</p>
+        <p className={`text-xs font-medium ${trend.className}`}>
+          {trend.arrow} vs {previousLabel}
         </p>
       </div>
       <div className="mt-3 flex items-center justify-between text-sm">
