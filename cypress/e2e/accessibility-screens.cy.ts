@@ -39,6 +39,19 @@ describe("Accessibilité des autres écrans (ENF-U04)", () => {
     })
   })
 
+  it("CT-A11Y-23 : la création et la modification d'une catégorie sont conformes", () => {
+    cy.login()
+    cy.navigateTo("Catégories")
+    cy.contains("a", "Créer une catégorie").click()
+    cy.get("#name").should("be.visible")
+    expectNoWcagViolations()
+
+    cy.contains("button", "Annuler").click()
+    cy.get('a[aria-label="Modifier Divers"]').click()
+    cy.contains("Ce nom est réservé").should("be.visible")
+    expectNoWcagViolations()
+  })
+
   it("CT-A11Y-22 : le profil et la confirmation de suppression sont conformes", () => {
     cy.login()
     cy.contains("header a", "Profil").click()
