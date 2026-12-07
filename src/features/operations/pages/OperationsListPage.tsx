@@ -16,6 +16,7 @@ import { useCategories } from "@/hooks/useCategories"
 import { formatDate, toLocalMonth } from "@/lib/date"
 import { findMatch } from "@/lib/text"
 import type { Operation } from "@/types"
+import { PageSkeleton } from "@/components/PageSkeleton"
 
 const PAGE_SIZE = 25
 
@@ -173,7 +174,7 @@ export function OperationsListPage() {
       </div>
 
       {loading || categoriesLoading ? (
-        <p className="mt-6 text-muted-foreground">Chargement…</p>
+        <PageSkeleton rows={5} className="mt-6" />
       ) : error || categoriesError ? (
         <div className="mt-6">
           <LoadError message={error ?? categoriesError!} />

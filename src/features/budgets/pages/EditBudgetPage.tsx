@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { LoadError } from "@/components/LoadError";
 import { Button } from "@/components/ui/button";
+import { PageSkeleton } from "@/components/PageSkeleton"
+import { toast } from "sonner"
 
 export function EditBudgetPage() {
 	const navigate = useNavigate();
@@ -50,6 +52,7 @@ export function EditBudgetPage() {
 		await firebaseBudgetService.update(user.id, budgetId, {
 			capCents: Math.round(values.amount * 100),
 		});
+		toast.success("Budget modifié.");
 		navigate("/budgets");
 	}
 
@@ -58,6 +61,7 @@ export function EditBudgetPage() {
 		setDeleteError(null)
 		try {
 			await firebaseBudgetService.delete(user.id, budgetId)
+			toast.success("Budget supprimé.")
 			navigate("/budgets")
 		} catch {
 			setDeleteError("La suppression a échoué, réessayez.")
@@ -80,7 +84,7 @@ export function EditBudgetPage() {
 					</Link>
 				</div>
 				{loading ? (
-					<p className="text-muted-foreground">Chargement…</p>
+					<PageSkeleton />
 				) : loadError ? (
 					<LoadError message={loadError} />
 				) : !budget ? (

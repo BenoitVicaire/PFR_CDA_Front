@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { firebaseBudgetService } from "@/services/firebase/budget.service";
 import type { BudgetFormValues } from "../schemas";
 import { DuplicateBudgetError } from "../errors";
+import { toast } from "sonner"
 
 
 export function NewBudget() {
@@ -25,6 +26,7 @@ export function NewBudget() {
 		  month: values.month,
 		  capCents: Math.round(values.amount * 100),
 		})
+		toast.success("Budget créé.")
 		navigate("/budgets")
 	  }
 

@@ -5,6 +5,7 @@ import { OperationForm } from "@/features/operations/OperationForm"
 import type { OperationFormValues } from "@/features/operations/schemas"
 import { useAuth } from "@/hooks/useAuth"
 import { firebaseOperationService } from "@/services/firebase/operation.service"
+import { toast } from "sonner"
 
 export function NewOperationPage() {
   const { user } = useAuth()
@@ -19,6 +20,7 @@ export function NewOperationPage() {
       categoryId: values.categoryId,
       label: values.label || null,
     })
+    toast.success("Opération enregistrée.")
     navigate("/operations")
   }
 

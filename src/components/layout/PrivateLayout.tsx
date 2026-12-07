@@ -4,6 +4,7 @@ import { BottomNav } from "./BottomNav"
 import { MobileHeader } from "./MobileHeader"
 import { PrivateHeader } from "./PrivateHeader"
 import { PublicFooter } from "./PublicFooter"
+import { Toaster } from "@/components/ui/sonner"
 
 export function PrivateLayout() {
   return (
@@ -16,6 +17,8 @@ export function PrivateLayout() {
       </main>
       <PublicFooter />
       <BottomNav />
+      {/* P4-03 § 4 : confirmation en bas pendant 4 s, au-dessus de la barre de navigation mobile. */}
+      <Toaster position="bottom-center" duration={4000} offset={{ bottom: 88 }} mobileOffset={{ bottom: 88 }} />
     </div>
   )
 }
