@@ -34,5 +34,6 @@ export function deleteUserData(userId: string) {
 /** Génère un identifiant unique, à la manière d'un identifiant de document Firestore. */
 export function nextId(prefix: string): string {
   sequence += 1
-  return `${prefix}-${sequence}`
+  // « new » : ne jamais retomber sur un identifiant du jeu de démonstration (cat-1 à cat-12).
+  return `${prefix}-new-${sequence}`
 }

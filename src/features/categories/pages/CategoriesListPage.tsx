@@ -1,4 +1,8 @@
+import { Plus, SquarePen } from "lucide-react"
+import { Link } from "react-router-dom"
+
 import { LoadError } from "@/components/LoadError"
+import { Button } from "@/components/ui/button"
 import { CATEGORY_ICONS } from "@/features/categories/category-icons"
 import { useCategories } from "@/hooks/useCategories"
 
@@ -7,7 +11,15 @@ export function CategoriesListPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-3xl font-bold text-primary">Catégories</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold text-primary">Catégories</h1>
+        <Button asChild>
+          <Link to="/categories/nouvelle">
+            <Plus aria-hidden="true" />
+            Créer une catégorie
+          </Link>
+        </Button>
+      </div>
 
       {loading ? (
         <p className="mt-4 text-muted-foreground">Chargement…</p>
@@ -30,7 +42,18 @@ export function CategoriesListPage() {
                 >
                   {Icon ? <Icon className="size-4" /> : null}
                 </span>
-                <span>{category.name}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{category.name}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {category.type === "income" ? "Revenu" : "Dépense"}
+                    {category.isDefault ? " · par défaut" : ""}
+                  </span>
+                </span>
+                <Button asChild variant="outline" size="icon-sm">
+                  <Link to={`/categories/${category.id}/modifier`} aria-label={`Modifier ${category.name}`}>
+                    <SquarePen aria-hidden="true" />
+                  </Link>
+                </Button>
               </li>
             )
           })}
