@@ -9,11 +9,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const [registering, setRegistering] = useState(false)
+  const [accountDeleted, setAccountDeleted] = useState(false)
 
   useEffect(() => {
     return firebaseAuthService.onAuthStateChanged((nextUser) => {
       setUser(nextUser)
       setLoading(false)
+      if (nextUser) setAccountDeleted(false)
     })
   }, [])
 
@@ -27,7 +29,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function deleteAccount(password: string) {
+    // Posé avant l'appel : la session se ferme pendant celui-ci, et RequireAuth doit déjà le savoir.
+    setAccountDeleted(true)
+    try {
+      await firebaseAuthService.deleteAccount(password)
+    } catch (error) {
+      setAccountDeleted(false)
+      throw error
+    }
+  }
+
   const value: AuthContextValue = {
+    accountDeleted,
+    deleteAccount,
     user,
     loading,
     registering,

@@ -29,3 +29,43 @@ describe("Profil : export des données (US-021, EF-G01)", () => {
     cy.get('[role="alert"]').should("contain", "L'export a échoué")
   })
 })
+
+describe("Profil : suppression du compte (US-005, EF-A05)", () => {
+  beforeEach(() => {
+    cy.login()
+    cy.contains("header a", "Profil").click()
+    cy.contains("button", "Supprimer mon compte").click()
+  })
+
+  function confirmWith(password: string) {
+    cy.get("#delete-password").type(password, { log: false })
+    cy.contains("button", "Supprimer définitivement").click()
+  }
+
+  it("CT-PRF-03 : refuse un mot de passe incorrect", () => {
+    confirmWith("MauvaisMdp1!")
+
+    cy.get('[role="alertdialog"]').should("contain", "Mot de passe incorrect.")
+    cy.location("pathname").should("eq", "/profil")
+  })
+
+  it("CT-PRF-04 : supprime le compte, ferme la session et empêche la reconnexion", () => {
+    confirmWith(DEMO_USER.password)
+
+    cy.location("pathname").should("eq", "/connexion")
+    cy.location("search").should("eq", "")
+    cy.get('[role="status"]').should("contain", "supprimés")
+
+    cy.get("#email").type(DEMO_USER.email)
+    cy.get("#password").type(DEMO_USER.password, { log: false })
+    cy.contains("button", "Se connecter").click()
+    cy.contains("Email ou mot de passe incorrect.").should("be.visible")
+  })
+
+  it("CT-PRF-05 : annuler ne supprime rien", () => {
+    cy.contains("button", "Annuler").click()
+
+    cy.get('[role="alertdialog"]').should("not.exist")
+    cy.location("pathname").should("eq", "/profil")
+  })
+})
