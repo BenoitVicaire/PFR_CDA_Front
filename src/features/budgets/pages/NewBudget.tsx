@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BudgetForm } from "../BudgetForm";
 import { useAuth } from "@/hooks/useAuth";
 import { firebaseBudgetService } from "@/services/firebase/budget.service";
@@ -10,6 +10,8 @@ import { DuplicateBudgetError } from "../errors";
 export function NewBudget() {
 	const { user } = useAuth()
 	const navigate = useNavigate()
+	// Mois transmis par la liste quand elle n'avait aucun budget à montrer.
+	const requestedMonth = (useLocation().state as { month?: string } | null)?.month
 
 	async function handleSubmit(values: BudgetFormValues) {
 		if (!user) return
@@ -43,6 +45,7 @@ export function NewBudget() {
 				</div>
 				<BudgetForm
 					submitLabel="Valider"
+					defaultValues={requestedMonth ? { month: requestedMonth } : undefined}
 					onSubmit={handleSubmit}
 					onCancel={() => navigate("/budgets")}
 				/>
