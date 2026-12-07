@@ -69,7 +69,7 @@ export function DashboardPage() {
           <OverBudgetAlert {...groupBudgetsByAlert(monthBudgets, operations)} operations={operations} />
           <BudgetProgress budgets={monthBudgets} operations={operations} categoryById={categoryById} />
           <ExpenseBreakdown operations={operations} month={month} categoryById={categoryById} />
-          <MonthlyExpenses />
+          <MonthlyExpenses operations={operations} endMonth={currentMonth} selectedMonth={month} />
           <RecentOperations operations={operations} month={month} categoryById={categoryById} />
         </>
       )}
