@@ -35,6 +35,7 @@ Symfony 7 / MySQL mentionnés dans la conception ne sont plus d'actualité.
 pnpm dev        # serveur de dev
 pnpm build      # tsc -b + build Vite
 pnpm lint       # ESLint
+pnpm test       # Vitest (test:coverage : seuil de 60 %, ENF-M02)
 pnpm dlx shadcn@latest add <composant>   # ajouter un composant shadcn
 ```
 
@@ -82,7 +83,7 @@ src/
 ## Branches et tests
 
 - Une branche par issue, créée depuis `dev` et fusionnée dans `dev` (pas de test automatique).
-- `main` ne reçoit que des pull requests depuis `dev` : la CI Cypress (Chrome et Firefox) doit être verte avant la fusion, en commit de fusion (pas de squash), puis `dev` est avancée sur `main`.
+- `main` ne reçoit que des pull requests depuis `dev` : la CI (Vitest, puis Cypress sur Chrome et Firefox) doit être verte avant la fusion, en commit de fusion (pas de squash), puis `dev` est avancée sur `main`.
 - Les `Closes #n` vont dans la description de la pull request vers `main` : les issues ne se ferment qu'à ce moment.
 
 ## Langue
