@@ -184,7 +184,19 @@ Préconditions communes : utilisateur connecté, panne simulée avant l'action.
 | CT-RESP-01 | ENF-C02 | L | Afficher la liste des opérations à 320 px | Aucun défilement horizontal du tableau, montants et pagination à l'écran | `responsive.cy.ts` |
 | CT-RESP-02 | ENF-C02 | L | Afficher les budgets à 320 px | Le bouton « Ajouter un budget » reste à l'écran | `responsive.cy.ts` |
 
-### 5.9 Accessibilité
+### 5.9 Dashboard
+
+| ID | Exigence | Type | Scénario | Résultat attendu | Spec |
+|---|---|---|---|---|---|
+| CT-DASH-01 | US-017, EF-F01 | N | Passer au mois précédent | Totaux recalculés, « Mois suivant » redevient actif | `dashboard.cy.ts` |
+| CT-DASH-02 | US-017 | L | Ouvrir le dashboard d'un compte neuf | Message d'accueil et lien vers la saisie | `dashboard.cy.ts` |
+| CT-DASH-03 | US-017 | N | Lire les dernières opérations puis en ouvrir une | Les 2 opérations du mois, détail ouvert | `dashboard.cy.ts` |
+| CT-DASH-04 | US-016, EF-E01 | N | Lire la progression des budgets, puis changer de mois | Budget Alimentation à 0 %, puis « Aucun budget pour ce mois » | `dashboard.cy.ts` |
+| CT-DASH-05 | US-019, EF-F03 | N | Cliquer sur « Logement » dans la légende du camembert | Liste des opérations filtrée (1 ligne) | `dashboard.cy.ts` |
+| CT-DASH-06 | US-017 | N | Lire l'alternative textuelle du graphique mensuel | 12 mois, 800,00 € sur le mois courant | `dashboard.cy.ts` |
+| CT-DASH-07 | US-006, ENF-U03 | N | Utiliser « Nouvelle opération » dans l'en-tête | Formulaire de saisie ouvert | `dashboard.cy.ts` |
+
+### 5.10 Accessibilité
 
 | ID | Exigence | Type | Scénario | Résultat attendu | Spec |
 |---|---|---|---|---|---|
@@ -270,4 +282,4 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 | Locale, 26/11/2026 | Windows, Electron et Chrome 157 (headless) | 73 exécutions sur 73 passées sur chaque navigateur, moins de 2 minutes par campagne |
 | Intégration continue, `main` après la PR n°85 | Ubuntu, Chrome et Firefox | Succès sur les deux navigateurs |
 
-Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et CT-A11Y-16 sont rejoués sur plusieurs pages.
+Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et CT-A11Y-16 sont rejoués sur plusieurs pages. Après l'ajout des cas CT-DASH, la suite compte 80 exécutions pour 69 identifiants (succès en local sur Electron, 07/12/2026).
