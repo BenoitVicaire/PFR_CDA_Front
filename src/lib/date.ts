@@ -11,3 +11,15 @@ export function toLocalDate(date: Date = new Date()): string {
 export function toLocalMonth(date: Date = new Date()): string {
   return toLocalDate(date).slice(0, 7)
 }
+
+/** Décale un mois "YYYY-MM" de `delta` mois (négatif pour reculer). */
+export function shiftMonth(month: string, delta: number): string {
+  const [year, monthNumber] = month.split("-").map(Number)
+  return toLocalMonth(new Date(year, monthNumber - 1 + delta, 1))
+}
+
+/** "2026-11" → "novembre 2026". */
+export function formatMonth(month: string): string {
+  const [year, monthNumber] = month.split("-").map(Number)
+  return new Date(year, monthNumber - 1, 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })
+}
