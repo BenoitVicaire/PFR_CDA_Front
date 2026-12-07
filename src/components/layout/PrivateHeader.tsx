@@ -1,5 +1,7 @@
-import { NavLink } from "react-router-dom"
+import { Plus } from "lucide-react"
+import { Link, NavLink } from "react-router-dom"
 
+import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
 import { cn } from "@/lib/utils"
 
@@ -37,6 +39,13 @@ export function PrivateHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
+          {/* US-006, ENF-U03 : saisie accessible depuis toute page ; sur mobile c'est le « + » de BottomNav. */}
+          <Button asChild size="sm">
+            <Link to="/operations/new">
+              <Plus aria-hidden="true" />
+              <span className="sr-only lg:not-sr-only">Nouvelle opération</span>
+            </Link>
+          </Button>
           <NavLink to="/profil" className="hover:text-primary">
             Profil
           </NavLink>

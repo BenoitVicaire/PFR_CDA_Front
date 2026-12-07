@@ -45,6 +45,12 @@ describe("Dashboard (US-017, EF-F01)", () => {
     cy.get("tbody tr").should("have.length", 1).and("contain", "Loyer")
   })
 
+  it("CT-DASH-07 : permet d'ajouter une opération depuis l'en-tête", () => {
+    cy.contains("header a", "Nouvelle opération").click()
+
+    cy.location("pathname").should("eq", "/operations/new")
+  })
+
   it("CT-DASH-06 : donne les dépenses des 12 derniers mois en texte", () => {
     cy.get("table caption").contains("Dépenses par mois").parent().find("tbody tr").should("have.length", 12)
       .last().should("contain", "800,00")
