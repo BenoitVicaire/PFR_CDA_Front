@@ -43,6 +43,7 @@ Copier `.env.example` en `.env.local` et renseigner les variables `VITE_FIREBASE
 pnpm dev      # serveur de développement
 pnpm build    # vérification TypeScript et build de production
 pnpm lint     # analyse ESLint
+pnpm format   # formatage Prettier (pnpm format:check pour vérifier seulement)
 ```
 
 ## Organisation du code
