@@ -1,5 +1,52 @@
-import { PagePlaceholder } from "@/components/PagePlaceholder"
+import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
 
+import { LoadError } from "@/components/LoadError"
+import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
+import { BalanceHistory } from "@/features/dashboard/BalanceHistory"
+import { useAuth } from "@/hooks/useAuth"
+import { toLocalMonth } from "@/lib/date"
+import { firebaseOperationService } from "@/services/firebase/operation.service"
+import type { Operation } from "@/types"
+
+/** US-018 : les tendances, au-delà du mois affiché par le dashboard. */
 export function StatisticsPage() {
-  return <PagePlaceholder title="Statistiques" description="US-018, US-020 — vue étendue, courbe 12 mois, top 5." />
+  const { user } = useAuth()
+  const [operations, setOperations] = useState<Operation[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const currentMonth = toLocalMonth()
+
+  useEffect(() => {
+    if (!user) return
+    firebaseOperationService
+      .list(user.id)
+      .then(setOperations)
+      .catch(() => setError("Impossible de charger les statistiques."))
+      .finally(() => setLoading(false))
+  }, [user])
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-3">
+      <h1 className="text-center text-2xl font-bold text-primary">Statistiques</h1>
+      {loading ? (
+        <Spinner className="size-6 text-primary" />
+      ) : error ? (
+        <LoadError message={error} />
+      ) : !operations.some((operation) => !operation.deletedAt) ? (
+        <section className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center">
+          <h2 className="text-base font-semibold text-primary">Pas encore de statistiques</h2>
+          <p className="text-sm text-muted-foreground">Elles apparaîtront dès votre première opération.</p>
+          <Button asChild>
+            <Link to="/operations/new">Ajouter une opération</Link>
+          </Button>
+        </section>
+      ) : (
+        <>
+          <BalanceHistory operations={operations} endMonth={currentMonth} />
+        </>
+      )}
+    </div>
+  )
 }
