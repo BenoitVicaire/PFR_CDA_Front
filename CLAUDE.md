@@ -79,6 +79,12 @@ src/
 - Config Firebase dans `.env.local` (`VITE_FIREBASE_*`), jamais commitée.
 - Montants : manipuler en **centimes (entiers)** pour éviter les erreurs d'arrondi ; formater avec `Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })`.
 
+## Branches et tests
+
+- Une branche par issue, créée depuis `dev` et fusionnée dans `dev` (pas de test automatique).
+- `main` ne reçoit que des pull requests depuis `dev` : la CI Cypress (Chrome et Firefox) doit être verte avant la fusion, en commit de fusion (pas de squash), puis `dev` est avancée sur `main`.
+- Les `Closes #n` vont dans la description de la pull request vers `main` : les issues ne se ferment qu'à ce moment.
+
 ## Langue
 
 Interface, documentation et échanges en **français**. Noms de code (variables, fonctions, fichiers) en anglais.

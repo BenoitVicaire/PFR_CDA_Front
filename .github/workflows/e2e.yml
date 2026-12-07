@@ -1,9 +1,11 @@
 name: Tests E2E
 
+# Les tests tournent sur les pull requests vers main (en pratique dev -> main),
+# et à la demande depuis l'onglet Actions.
 on:
-  push:
-    branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: e2e-${{ github.ref }}
