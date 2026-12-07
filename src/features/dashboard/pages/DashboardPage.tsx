@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
 
 import { LoadError } from "@/components/LoadError"
+import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { groupBudgetsByAlert } from "@/features/budgets/budget-utils"
 import { OverBudgetAlert } from "@/features/budgets/OverBudgetAlert"
@@ -38,13 +40,25 @@ export function DashboardPage() {
   }, [user])
 
   const monthBudgets = budgets.filter((budget) => budget.month === month)
+  const hasOperations = operations.some((operation) => !operation.deletedAt)
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-3">
+      <h1 className="text-center text-2xl font-bold text-primary">Tableau de bord</h1>
       {loading ? (
         <Spinner className="size-6 text-primary" />
       ) : error ? (
         <LoadError message={error} />
+      ) : !hasOperations ? (
+        <section className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center">
+          <h2 className="text-base font-semibold text-primary">Aucune opération pour l'instant</h2>
+          <p className="text-sm text-muted-foreground">
+            Ajoutez un premier revenu ou une première dépense pour voir votre situation du mois.
+          </p>
+          <Button asChild>
+            <Link to="/operations/new">Ajouter ma première opération</Link>
+          </Button>
+        </section>
       ) : (
         <>
           {/* EF-F01 : le mois en cours et les 11 précédents. */}
