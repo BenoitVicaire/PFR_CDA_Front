@@ -67,7 +67,7 @@ export function DashboardPage() {
           <MonthSwitcher month={month} min={shiftMonth(currentMonth, -11)} max={currentMonth} onChange={setMonth} />
           <BalanceCard operations={operations} month={month} />
           <OverBudgetAlert {...groupBudgetsByAlert(monthBudgets, operations)} operations={operations} />
-          <BudgetProgress />
+          <BudgetProgress budgets={monthBudgets} operations={operations} categoryById={categoryById} />
           <ExpenseBreakdown />
           <MonthlyExpenses />
           <RecentOperations operations={operations} month={month} categoryById={categoryById} />

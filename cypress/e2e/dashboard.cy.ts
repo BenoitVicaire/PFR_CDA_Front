@@ -28,6 +28,16 @@ describe("Dashboard (US-017, EF-F01)", () => {
     cy.location("pathname").should("eq", "/operations/op-seed-rent-current")
   })
 
+  it("CT-DASH-04 : affiche la progression des budgets du mois", () => {
+    cy.contains("h2", "Progression des budgets").parent().within(() => {
+      cy.get("li").should("have.length", 1).and("contain", "Alimentation").and("contain", "0 %")
+      cy.contains("Dans le budget").should("be.visible")
+    })
+
+    cy.get('button[aria-label="Mois précédent"]').click()
+    cy.contains("Aucun budget pour ce mois.").should("be.visible")
+  })
+
   it("CT-DASH-01 : change de mois et recalcule les totaux", () => {
     cy.contains("p", /^Revenus$/).next().should("contain", "000,00")
     cy.get('button[aria-label="Mois suivant"]').should("be.disabled")
