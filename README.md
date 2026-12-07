@@ -70,4 +70,4 @@ pnpm e2e        # suite complète en ligne de commande
 pnpm e2e:open   # interface Cypress
 ```
 
-Un workflow GitHub Actions (`.github/workflows/e2e.yml`) lance la suite à chaque push sur `main` et à chaque pull request.
+Un workflow GitHub Actions (`.github/workflows/e2e.yml`) lance la suite à chaque pull request vers `main`, et à la demande depuis l'onglet Actions. Les branches d'issue partent de `dev` et y sont fusionnées ; `main` est mise à jour par une pull request depuis `dev`.

@@ -233,7 +233,9 @@ Sortie (version livrable) :
 | `pnpm e2e:open` | Ouvre l'interface Cypress pour exécuter et déboguer les tests |
 | `pnpm e2e -- --browser firefox` | Exécution sur un autre navigateur |
 
-Intégration continue : le workflow `.github/workflows/e2e.yml` exécute la suite sur Chrome et Firefox à chaque push sur `main` et à chaque pull request. En cas d'échec, les captures d'écran sont conservées comme artefact du run. Sur `main`, une exécution est annulée si une fusion plus récente arrive avant sa fin.
+Intégration continue : le workflow `.github/workflows/e2e.yml` exécute la suite sur Chrome et Firefox à chaque pull request vers `main`, et à la demande (`workflow_dispatch`). En cas d'échec, les captures d'écran sont conservées comme artefact du run.
+
+Les branches d'issue sont fusionnées dans `dev` sans test automatique ; la suite complète tourne sur la pull request `dev` vers `main`. Les retours sont plus rapides pendant le développement, en contrepartie d'une détection plus tardive : les lots doivent rester courts.
 
 En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succès sur Chrome et Firefox. La CI de la pull request doit être verte avant la fusion.
 
