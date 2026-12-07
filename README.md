@@ -65,6 +65,10 @@ La suppression d'une **opération** est logique (`deletedAt`, EF-B02) : c'est un
 
 Renseigner l'éditeur, le contact, l'hébergeur et la région de la base dans `src/lib/legal-info.ts` : les mentions légales et la politique de confidentialité les affichent « à compléter » tant qu'ils sont vides.
 
+## Protection des données
+
+[Registre des traitements](docs/rgpd/registre-des-traitements.md) et [procédure en cas de violation de données](docs/rgpd/violation-de-donnees.md) (RGPD, ENF-K01).
+
 ## De Firebase à Laravel
 
 Le backend actuel est **Firebase**. Il sera remplacé par une **[API Laravel](https://laravel.com/docs)** dans une seconde phase.

@@ -34,14 +34,17 @@ export function PrivacyPolicyPage() {
         <p>
           Vos données sont conservées tant que votre compte existe. Une opération supprimée n'apparaît plus dans
           l'application mais reste enregistrée jusqu'à la suppression du compte, qui efface définitivement l'ensemble.
+          Google conserve les adresses IP de connexion quelques semaines et peut mettre jusqu'à 180 jours à retirer un
+          compte supprimé de ses sauvegardes.
         </p>
       </LegalSection>
 
       <LegalSection title="Destinataires et hébergement">
         <p>
           Les données sont hébergées par Google Firebase, sous-traitant de l'éditeur. Région d'hébergement de la base :{" "}
-          <LegalInfo field="firestoreRegion" />. Certains traitements de Firebase, dont l'authentification, peuvent
-          avoir lieu hors de l'Union européenne.
+          <LegalInfo field="firestoreRegion" />. L'authentification Firebase traite vos données (e-mail, mot de passe,
+          adresse IP) aux États-Unis, dans le cadre du Data Privacy Framework entre l'Union européenne et les
+          États-Unis.
         </p>
       </LegalSection>
 
