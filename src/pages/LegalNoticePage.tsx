@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
 
-import { LegalDocument, LegalSection, ToComplete } from "@/components/LegalDocument"
+import { LegalDocument, LegalInfo, LegalSection } from "@/components/LegalDocument"
 
 export function LegalNoticePage() {
   return (
@@ -11,15 +11,15 @@ export function LegalNoticePage() {
           d'Applications. Il n'a pas d'activité commerciale.
         </p>
         <p>
-          Éditeur et directeur de la publication : <ToComplete label="nom et prénom" />
+          Éditeur et directeur de la publication : <LegalInfo field="publisherName" />
           <br />
-          Contact : <ToComplete label="adresse e-mail" />
+          Contact : <LegalInfo field="contactEmail" />
         </p>
       </LegalSection>
 
       <LegalSection title="Hébergement">
         <p>
-          Site web : <ToComplete label="nom, adresse et téléphone de l'hébergeur" />
+          Site web : <LegalInfo field="host" />
         </p>
         <p>Authentification et données : Google Firebase (Firebase Authentication et Cloud Firestore).</p>
       </LegalSection>

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react"
 
+import { LEGAL_INFO } from "@/lib/legal-info"
+
 /** Mise en page commune des documents légaux (US-022, EF-G02). */
 export function LegalDocument({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -19,7 +21,19 @@ export function LegalSection({ title, children }: { title: string; children: Rea
   )
 }
 
-/** Information que seul l'éditeur connaît : affichée en évidence tant qu'elle n'est pas renseignée. */
-export function ToComplete({ label }: { label: string }) {
-  return <mark className="rounded-sm bg-muted px-1 font-medium text-foreground">[à compléter : {label}]</mark>
+const MISSING_LABELS: Record<keyof typeof LEGAL_INFO, string> = {
+  publisherName: "nom et prénom",
+  contactEmail: "adresse e-mail",
+  host: "nom, adresse et téléphone de l'hébergeur",
+  firestoreRegion: "région Firestore",
+}
+
+/** Valeur de `legal-info.ts`, ou mention « à compléter » mise en évidence tant qu'elle est vide. */
+export function LegalInfo({ field }: { field: keyof typeof LEGAL_INFO }) {
+  if (LEGAL_INFO[field]) return <>{LEGAL_INFO[field]}</>
+  return (
+    <mark className="rounded-sm bg-muted px-1 font-medium text-foreground">
+      [à compléter : {MISSING_LABELS[field]}]
+    </mark>
+  )
 }
