@@ -1,4 +1,4 @@
-name: Tests E2E
+name: Tests
 
 # Les tests tournent sur les pull requests vers main (en pratique dev -> main),
 # et à la demande depuis l'onglet Actions.
@@ -12,6 +12,44 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  unit:
+    name: Vitest (couverture)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v4
+
+      - name: Installation de pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Installation de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Installation des dépendances
+        run: pnpm install --frozen-lockfile
+        env:
+          # Cypress n'est pas utilisé ici : inutile de télécharger son binaire.
+          CYPRESS_INSTALL_BINARY: 0
+
+      # Échoue sous 60 % de couverture (ENF-M02).
+      - name: Tests unitaires et couverture
+        run: pnpm test:coverage
+
+      - name: Dépôt du rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: couverture
+          path: coverage
+          if-no-files-found: ignore
+
   cypress:
     name: Cypress (${{ matrix.browser }})
     runs-on: ubuntu-latest
