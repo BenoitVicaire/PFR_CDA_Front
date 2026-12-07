@@ -4,14 +4,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useCategories } from "@/hooks/useCategories"
 
 import { toLocalMonth } from "@/lib/date"
-import type { BudgetFormProps } from "@/types/budget"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
-import { budgetSchema, type BudgetFormInput, type BudgetFormValues } from "./schemas"
-import { DuplicateBudgetError } from "./errors"
+import { DuplicateBudgetError } from "@/features/budgets/errors"
+import { budgetSchema, type BudgetFormInput, type BudgetFormValues } from "@/features/budgets/schemas"
 import { useState } from "react"
 import { MonthPicker } from "@/components/MonthPicker"
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group"
+
+interface BudgetFormProps {
+  defaultValues?: Partial<BudgetFormInput>
+  submitLabel: string
+  editMode?: boolean
+  onSubmit: (values: BudgetFormValues) => Promise<void>
+  onCancel: () => void
+}
 
 export function BudgetForm({ defaultValues, submitLabel, onSubmit, onCancel, editMode }: BudgetFormProps) {
   const { categories } = useCategories()
@@ -37,14 +44,13 @@ export function BudgetForm({ defaultValues, submitLabel, onSubmit, onCancel, edi
     try {
       await onSubmit(values)
     } catch (error) {
-      setFormError(error instanceof DuplicateBudgetError ? error.message : "Une erreur est survenue, réessaie.")
+      setFormError(error instanceof DuplicateBudgetError ? error.message : "Une erreur est survenue, réessayez.")
     }
   }
 
   return (
     <form onSubmit={handleSubmit(submit)} noValidate>
       <FieldGroup>
-        {/* Menu select pour la catégorie a laquelle assigner un budget  */}
         <Field data-invalid={!!errors.categoryId}>
           <FieldLabel htmlFor="categoryId" className="text-primary">
             Catégorie
@@ -72,7 +78,6 @@ export function BudgetForm({ defaultValues, submitLabel, onSubmit, onCancel, edi
           <FieldError errors={[errors.categoryId]} />
           <FieldDescription>À quelle catégorie voulez-vous assigner ce budget ?</FieldDescription>
         </Field>
-        {/* Mois auquel appliqué le budget */}
         <Field data-invalid={!!errors.month}>
           <FieldLabel id="month-label" htmlFor="month" className="text-primary">
             Mois
@@ -92,7 +97,6 @@ export function BudgetForm({ defaultValues, submitLabel, onSubmit, onCancel, edi
           />
           <FieldError errors={[errors.month]} />
         </Field>
-        {/* Montant du budget */}
         <Field data-invalid={!!errors.amount}>
           <FieldLabel htmlFor="amount" className="text-primary">
             Montant
@@ -113,14 +117,14 @@ export function BudgetForm({ defaultValues, submitLabel, onSubmit, onCancel, edi
           <FieldDescription>Le montant en € du budget</FieldDescription>
         </Field>
         {formError ? <FieldError>{formError}</FieldError> : null}
-        <Field orientation="horizontal">
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Enregistrement..." : submitLabel}
-          </Button>
-          <Button variant="outline" type="button" onClick={onCancel}>
+        <div className="flex gap-3">
+          <Button type="button" variant="ghost" className="flex-1" onClick={onCancel}>
             Annuler
           </Button>
-        </Field>
+          <Button type="submit" className="flex-1" disabled={isSubmitting}>
+            {isSubmitting ? "Enregistrement…" : submitLabel}
+          </Button>
+        </div>
       </FieldGroup>
     </form>
   )

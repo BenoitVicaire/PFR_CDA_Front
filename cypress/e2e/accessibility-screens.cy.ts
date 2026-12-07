@@ -66,7 +66,7 @@ describe("Accessibilité des autres écrans (ENF-U04)", () => {
   it("CT-A11Y-17 : la création d'un budget et son sélecteur de mois sont conformes", () => {
     cy.login()
     cy.navigateTo("Budgets")
-    cy.get('a[href="/budgets/new"]').first().click()
+    cy.get('a[href="/budgets/nouveau"]').first().click()
     cy.get("#amount").should("be.visible")
     expectNoWcagViolations()
 

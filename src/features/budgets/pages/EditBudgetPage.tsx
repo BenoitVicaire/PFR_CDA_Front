@@ -1,12 +1,12 @@
 import { X } from "lucide-react"
 import { Link, useNavigate, useParams } from "react-router-dom"
-import { BudgetForm } from "../BudgetForm"
+import { BudgetForm } from "@/features/budgets/BudgetForm"
 import { useCategories } from "@/hooks/useCategories"
 import { firebaseBudgetService } from "@/services/firebase/budget.service"
 import { useAuth } from "@/hooks/useAuth"
 import { useEffect, useState } from "react"
-import type { Budget } from "@/types/budget"
-import type { BudgetFormValues } from "../schemas"
+import type { Budget } from "@/types"
+import type { BudgetFormValues } from "@/features/budgets/schemas"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -86,10 +86,10 @@ export function EditBudgetPage() {
         ) : (
           <>
             <BudgetForm
-              submitLabel="Valider"
+              submitLabel="Enregistrer"
               editMode
               defaultValues={{
-                categoryId: budget?.categoryId,
+                categoryId: budget.categoryId,
                 month: budget.month,
                 amount: budget.capCents / 100,
               }}

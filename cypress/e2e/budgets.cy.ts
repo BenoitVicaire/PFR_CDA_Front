@@ -21,7 +21,7 @@ describe("Mois sans budget (US-014, EF-D01)", () => {
     // Plafond modifié : la reconduction suivante écraserait, elle demande donc confirmation.
     cy.contains("a", "Modifier").click()
     cy.get("#amount").clear().type("250")
-    cy.contains("button", "Valider").click()
+    cy.contains("button", "Enregistrer").click()
     cy.contains("button", /^\S+ \d{4}$/).click()
     if (next.getMonth() === 0) cy.get('button[aria-label="Année suivante"]').click()
     cy.contains("button", new RegExp(`^${shortMonths[next.getMonth()]}$`)).click()
@@ -29,7 +29,7 @@ describe("Mois sans budget (US-014, EF-D01)", () => {
 
     cy.get('[role="alertdialog"]').should("contain", "1 plafond à remplacer")
     cy.contains('[role="alertdialog"] button', "Annuler").click()
-    cy.contains("/ 250 €").should("be.visible")
+    cy.contains(/\/\s250,00\s€/).should("be.visible")
   })
 
   it("CT-BUD-06 : l'annonce et propose de créer un budget pour ce mois", () => {
@@ -67,7 +67,7 @@ describe("Budgets (US-014, US-016)", () => {
     cy.contains("button", "Valider").click()
 
     cy.contains("Un budget existe déjà").should("be.visible")
-    cy.location("pathname").should("eq", "/budgets/new")
+    cy.location("pathname").should("eq", "/budgets/nouveau")
   })
 
   it("CT-BUD-04 : détaille les dépassements dans une fenêtre titrée et accessible", () => {

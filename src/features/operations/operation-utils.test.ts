@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import { operation } from "@/test/factories"
 
-import { formatCents } from "./format"
-import { totalTypeForMonth } from "./utils"
+import { formatCents } from "@/lib/format"
+import { totalTypeForMonth } from "./operation-utils"
 
 describe("totalTypeForMonth", () => {
   const operations = [

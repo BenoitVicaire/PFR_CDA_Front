@@ -1,13 +1,13 @@
 import { X } from "lucide-react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { BudgetForm } from "../BudgetForm"
+import { BudgetForm } from "@/features/budgets/BudgetForm"
 import { useAuth } from "@/hooks/useAuth"
 import { firebaseBudgetService } from "@/services/firebase/budget.service"
-import type { BudgetFormValues } from "../schemas"
-import { DuplicateBudgetError } from "../errors"
+import type { BudgetFormValues } from "@/features/budgets/schemas"
+import { DuplicateBudgetError } from "@/features/budgets/errors"
 import { toast } from "sonner"
 
-export function NewBudget() {
+export function NewBudgetPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   // Mois transmis par la liste quand elle n'avait aucun budget à montrer.

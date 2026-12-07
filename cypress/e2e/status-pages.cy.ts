@@ -10,6 +10,10 @@ describe("Pages 404 et erreur (ENF-F03)", () => {
   it("CT-ERR-06 : un plantage à l'affichage montre la page d'erreur", () => {
     cy.login()
     cy.navigateTo("Budgets")
+    // La page est chargée à la demande : attendre son contenu, sinon elle s'afficherait après la panne
+    // simulée et planterait à la place du tableau de bord.
+    cy.contains("a", "Modifier").should("be.visible")
+    cy.contains("Alimentation").should("be.visible")
     cy.on("uncaught:exception", () => false)
     // Simule un bug de rendu : le formatage du mois, utilisé par le tableau de bord, lève une exception.
     cy.window().then((window) => {

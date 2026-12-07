@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 
 import { getRecentOperations } from "@/features/dashboard/dashboard-utils"
 import { formatCents } from "@/lib/format"
+import { cn } from "@/lib/utils"
 import type { Category, Operation } from "@/types"
 
 interface RecentOperationsProps {
@@ -33,7 +34,9 @@ export function RecentOperations({ operations, month, categoryById }: RecentOper
                 <span className="min-w-0 flex-1 truncate text-primary">
                   {operation.label || categoryById.get(operation.categoryId)?.name || "—"}
                 </span>
-                <span className={`font-semibold ${operation.type === "income" ? "text-success" : "text-destructive"}`}>
+                <span
+                  className={cn("font-semibold", operation.type === "income" ? "text-success" : "text-destructive")}
+                >
                   {operation.type === "income" ? "+" : "-"}
                   {formatCents(operation.amountCents)}
                 </span>

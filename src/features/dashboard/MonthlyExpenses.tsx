@@ -3,7 +3,7 @@ import { Bar, BarChart, Cell, XAxis } from "recharts"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
 import { formatMonth, shiftMonth } from "@/lib/date"
 import { formatCents } from "@/lib/format"
-import { totalTypeForMonth } from "@/lib/utils"
+import { totalTypeForMonth } from "@/features/operations/operation-utils"
 import type { Operation } from "@/types"
 
 const CHART_CONFIG = { cents: { label: "Dépenses" } } satisfies ChartConfig

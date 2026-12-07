@@ -1,3 +1,4 @@
+import { PageLayout } from "@/components/PageLayout"
 import { Search } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
@@ -10,17 +11,18 @@ import { Card, CardContent } from "@/components/ui/card"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { isActive } from "@/features/operations/operation-utils"
 import { useAuth } from "@/hooks/useAuth"
+import { formatCents } from "@/lib/format"
 import { firebaseOperationService } from "@/services/firebase/operation.service"
 import { useCategories } from "@/hooks/useCategories"
 import { formatDate, toLocalMonth } from "@/lib/date"
 import { findMatch } from "@/lib/text"
+import { cn } from "@/lib/utils"
 import type { Operation } from "@/types"
 import { PageSkeleton } from "@/components/PageSkeleton"
 
 const PAGE_SIZE = 25
-
-const CURRENCY = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" })
 
 type SortOption = "date-desc" | "date-asc" | "amount-desc" | "amount-asc"
 
@@ -74,7 +76,7 @@ export function OperationsListPage() {
   const filtered = useMemo(() => {
     return (
       operations
-        .filter((operation) => !operation.deletedAt)
+        .filter(isActive)
         .filter((operation) => typeFilter === "all" || operation.type === typeFilter)
         .filter((operation) => categoryFilter === "all" || operation.categoryId === categoryFilter)
         .filter((operation) => !monthFilter || operation.date.startsWith(monthFilter))
@@ -115,9 +117,7 @@ export function OperationsListPage() {
   const pageItems = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-bold text-primary text-center">Opérations</h1>
-
+    <PageLayout title="Opérations">
       {/* Option de tri et de recherche */}
       {/* Types */}
       <div className="mt-6 flex flex-wrap items-end gap-3">
@@ -177,18 +177,18 @@ export function OperationsListPage() {
 
         {/* Bouton ajouter */}
         <Button asChild className="ml-auto">
-          <Link to="/operations/new">Ajouter</Link>
+          <Link to="/operations/nouveau">Ajouter</Link>
         </Button>
       </div>
 
       {loading || categoriesLoading ? (
-        <PageSkeleton rows={5} className="mt-6" />
+        <PageSkeleton rows={5} />
       ) : error || categoriesError ? (
         <div className="mt-6">
           <LoadError message={error ?? categoriesError!} />
         </div>
       ) : (
-        <Card className="mt-6">
+        <Card>
           <CardContent>
             <Table>
               <TableHeader>
@@ -233,10 +233,13 @@ export function OperationsListPage() {
                       {operation.label ? <Highlight text={operation.label} query={search} /> : "—"}
                     </TableCell>
                     <TableCell
-                      className={`text-right font-semibold ${operation.type === "income" ? "text-success" : "text-destructive"}`}
+                      className={cn(
+                        "text-right font-semibold",
+                        operation.type === "income" ? "text-success" : "text-destructive",
+                      )}
                     >
                       {operation.type === "income" ? "+" : "-"}
-                      {CURRENCY.format(operation.amountCents / 100)}
+                      {formatCents(operation.amountCents)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -253,13 +256,10 @@ export function OperationsListPage() {
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
               <div className="font-medium text-primary">
                 <p>
-                  Total des dépenses : <span className="text-destructive">{CURRENCY.format(expenseTotal / 100)}</span>
+                  Total des dépenses : <span className="text-destructive">{formatCents(expenseTotal)}</span>
                 </p>
                 <p className="text-sm">
-                  Solde :{" "}
-                  <span className={total >= 0 ? "text-success" : "text-destructive"}>
-                    {CURRENCY.format(total / 100)}
-                  </span>
+                  Solde : <span className={total >= 0 ? "text-success" : "text-destructive"}>{formatCents(total)}</span>
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -287,6 +287,6 @@ export function OperationsListPage() {
           </CardContent>
         </Card>
       )}
-    </div>
+    </PageLayout>
   )
 }

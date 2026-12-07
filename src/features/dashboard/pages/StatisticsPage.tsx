@@ -1,3 +1,4 @@
+import { PageLayout } from "@/components/PageLayout"
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 
@@ -6,6 +7,7 @@ import { PageSkeleton } from "@/components/PageSkeleton"
 import { Button } from "@/components/ui/button"
 import { BalanceHistory } from "@/features/dashboard/BalanceHistory"
 import { TopCategories } from "@/features/dashboard/TopCategories"
+import { isActive } from "@/features/operations/operation-utils"
 import { useAuth } from "@/hooks/useAuth"
 import { useCategories } from "@/hooks/useCategories"
 import { toLocalMonth } from "@/lib/date"
@@ -31,18 +33,17 @@ export function StatisticsPage() {
   }, [user])
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-3">
-      <h1 className="text-center text-2xl font-bold text-primary">Statistiques</h1>
+    <PageLayout title="Statistiques">
       {loading || categoriesLoading ? (
         <PageSkeleton rows={4} />
       ) : error || categoriesError ? (
         <LoadError message={error ?? categoriesError!} />
-      ) : !operations.some((operation) => !operation.deletedAt) ? (
+      ) : !operations.some(isActive) ? (
         <section className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center">
           <h2 className="text-base font-semibold text-primary">Pas encore de statistiques</h2>
           <p className="text-sm text-muted-foreground">Elles apparaîtront dès votre première opération.</p>
           <Button asChild>
-            <Link to="/operations/new">Ajouter une opération</Link>
+            <Link to="/operations/nouveau">Ajouter une opération</Link>
           </Button>
         </section>
       ) : (
@@ -51,6 +52,6 @@ export function StatisticsPage() {
           <BalanceHistory operations={operations} endMonth={currentMonth} />
         </>
       )}
-    </div>
+    </PageLayout>
   )
 }

@@ -56,7 +56,7 @@ export function CategoryForm({
     try {
       await onSubmit(values)
     } catch (error) {
-      setFormError(error instanceof DuplicateCategoryError ? error.message : "Une erreur est survenue, réessaie.")
+      setFormError(error instanceof DuplicateCategoryError ? error.message : "Une erreur est survenue, réessayez.")
     }
   }
 
