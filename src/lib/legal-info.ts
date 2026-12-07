@@ -5,8 +5,8 @@
  */
 export const LEGAL_INFO = {
   /** Nom et prénom de l'éditeur, aussi responsable du traitement. */
-  publisherName: "",
-  contactEmail: "",
+  publisherName: "Benoit Vicaire",
+  contactEmail: "budgetpersocontact@gmail.com",
   /** Hébergeur du site web : nom, adresse et téléphone. */
   host: "",
   /** Région de la base, lue dans la console Firebase. */
