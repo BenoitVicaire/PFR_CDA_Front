@@ -20,7 +20,7 @@ interface MonthlyExpensesProps {
 export function MonthlyExpenses({ operations, endMonth, selectedMonth }: MonthlyExpensesProps) {
   const data = Array.from({ length: 12 }, (_, index) => {
     const month = shiftMonth(endMonth, index - 11)
-    return { month, short: formatMonth(month).slice(0, 4), cents: totalTypeForMonth(operations, "expense", month) }
+    return { month, short: new Date(`${month}-01T00:00`).toLocaleDateString("fr-FR", { month: "short" }), cents: totalTypeForMonth(operations, "expense", month) }
   })
 
   return (
@@ -29,7 +29,7 @@ export function MonthlyExpenses({ operations, endMonth, selectedMonth }: Monthly
       <ChartContainer config={CHART_CONFIG} className="mt-2 aspect-auto h-32 w-full">
         <BarChart data={data} accessibilityLayer={false}>
           <XAxis dataKey="short" tickLine={false} axisLine={false} tickMargin={8} fontSize={10} />
-          <Bar dataKey="cents" radius={4}>
+          <Bar dataKey="cents" radius={4} isAnimationActive={false}>
             {data.map((entry) => (
               <Cell key={entry.month} fill={entry.month === selectedMonth ? "var(--primary)" : "var(--primary-100)"} />
             ))}
