@@ -45,6 +45,11 @@ describe("Dashboard (US-017, EF-F01)", () => {
     cy.get("tbody tr").should("have.length", 1).and("contain", "Loyer")
   })
 
+  it("CT-DASH-06 : donne les dépenses des 12 derniers mois en texte", () => {
+    cy.get("table caption").contains("Dépenses par mois").parent().find("tbody tr").should("have.length", 12)
+      .last().should("contain", "800,00")
+  })
+
   it("CT-DASH-01 : change de mois et recalcule les totaux", () => {
     cy.contains("p", /^Revenus$/).next().should("contain", "000,00")
     cy.get('button[aria-label="Mois suivant"]').should("be.disabled")
