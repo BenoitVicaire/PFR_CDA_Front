@@ -61,6 +61,10 @@ Les montants sont manipulés en **centimes** (entiers) pour éviter les erreurs 
 
 La suppression d'une **opération** est logique (`deletedAt`, EF-B02) : c'est un mouvement d'argent, dont on garde la trace. La suppression d'un **budget** est définitive : ce n'est qu'un plafond, recréable à tout moment, qu'aucune autre donnée ne référence.
 
+## Avant la mise en ligne
+
+Renseigner l'éditeur, le contact, l'hébergeur et la région de la base dans `src/lib/legal-info.ts` : les mentions légales et la politique de confidentialité les affichent « à compléter » tant qu'ils sont vides.
+
 ## De Firebase à Laravel
 
 Le backend actuel est **Firebase**. Il sera remplacé par une **[API Laravel](https://laravel.com/docs)** dans une seconde phase.

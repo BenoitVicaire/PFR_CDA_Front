@@ -1,0 +1,14 @@
+/**
+ * Informations des documents légaux que seul l'éditeur connaît (US-022, EF-G02).
+ * Les renseigner ici avant toute mise en ligne : tant qu'une valeur est vide, les pages affichent « à compléter ».
+ * Le dépôt est public : préférer une adresse e-mail dédiée au projet.
+ */
+export const LEGAL_INFO = {
+  /** Nom et prénom de l'éditeur, aussi responsable du traitement. */
+  publisherName: "",
+  contactEmail: "",
+  /** Hébergeur du site web : nom, adresse et téléphone. */
+  host: "",
+  /** Région de la base, lue dans la console Firebase. */
+  firestoreRegion: "",
+}

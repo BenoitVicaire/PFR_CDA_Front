@@ -1,4 +1,4 @@
-import { LegalDocument, LegalSection, ToComplete } from "@/components/LegalDocument"
+import { LegalDocument, LegalInfo, LegalSection } from "@/components/LegalDocument"
 
 // Ce texte doit rester fidèle au code : toute nouvelle donnée collectée est à ajouter ici.
 export function PrivacyPolicyPage() {
@@ -6,13 +6,16 @@ export function PrivacyPolicyPage() {
     <LegalDocument title="Politique de confidentialité">
       <LegalSection title="Responsable du traitement">
         <p>
-          <ToComplete label="nom et prénom" />, contact : <ToComplete label="adresse e-mail" />.
+          <LegalInfo field="publisherName" />, contact : <LegalInfo field="contactEmail" />.
         </p>
       </LegalSection>
 
       <LegalSection title="Données collectées">
         <ul className="list-disc pl-5">
-          <li>Compte : adresse e-mail, nom d'affichage (tiré de l'adresse à l'inscription) et mot de passe.</li>
+          <li>
+            Compte : adresse e-mail, nom d'affichage (tiré de l'adresse à l'inscription, modifiable ensuite) et mot de
+            passe.
+          </li>
           <li>Budget : opérations (montant, date, libellé, catégorie), catégories et budgets que vous saisissez.</li>
         </ul>
         <p>Le mot de passe est géré par Firebase Authentication : l'éditeur n'y a pas accès.</p>
@@ -37,7 +40,7 @@ export function PrivacyPolicyPage() {
       <LegalSection title="Destinataires et hébergement">
         <p>
           Les données sont hébergées par Google Firebase, sous-traitant de l'éditeur. Région d'hébergement de la base :{" "}
-          <ToComplete label="région Firestore" />. Certains traitements de Firebase, dont l'authentification, peuvent
+          <LegalInfo field="firestoreRegion" />. Certains traitements de Firebase, dont l'authentification, peuvent
           avoir lieu hors de l'Union européenne.
         </p>
       </LegalSection>
@@ -52,8 +55,8 @@ export function PrivacyPolicyPage() {
       <LegalSection title="Vos droits">
         <p>
           Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de
-          portabilité. Depuis la page Profil, vous pouvez exporter vos données et supprimer votre compte. Pour toute
-          autre demande, écrivez à l'adresse de contact ci-dessus.
+          portabilité. Depuis la page Profil, vous pouvez modifier votre nom d'affichage, exporter vos données et
+          supprimer votre compte. Pour toute autre demande, écrivez à l'adresse de contact ci-dessus.
         </p>
         <p>
           Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (3 place de Fontenoy, TSA
