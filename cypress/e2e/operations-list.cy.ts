@@ -30,7 +30,23 @@ describe("Opérations : consultation (US-009, EF-B03)", () => {
     cy.selectOption('[aria-label="Filtrer par catégorie"]', "Alimentation")
 
     cy.get("tbody tr").should("have.length", 12)
-    cy.contains("Total :").should("contain", "198,00")
+    cy.contains("Total des dépenses :").should("contain", "198,00")
+  })
+
+  it("CT-OP-22 : affiche des dates françaises et ouvre le détail au clic sur la ligne", () => {
+    cy.get("tbody tr").first().find("a").invoke("text").should("match", /^\d{2}\/\d{2}\/\d{4}$/)
+
+    cy.get("tbody tr").first().find("td").last().click()
+
+    cy.location("pathname").should("match", /^\/operations\/.+/)
+    cy.contains("h1", "Modifier l'opération").should("be.visible")
+  })
+
+  it("CT-OP-23 : recherche un libellé sans tenir compte de la casse, et surligne le résultat", () => {
+    cy.get('input[aria-label="Rechercher dans les libellés"]').type("LOY")
+
+    cy.get("tbody tr").should("have.length", 1).and("contain", "Loyer")
+    cy.get("tbody mark").first().should("have.text", "Loy")
   })
 
   it("CT-OP-12 : filtre par type", () => {

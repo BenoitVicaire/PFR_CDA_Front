@@ -20,10 +20,12 @@ Ce document décrit comment la fonctionnalité centrale de l'application, la ges
 |---|---|---|
 | EF-A01, EF-C02 | US-001, US-011 | Inscription et création des 12 catégories par défaut |
 | EF-A02 | US-002 | Connexion, retour vers la page demandée, déconnexion sur mobile |
+| EF-A04 | US-003 | Demande d'un lien de réinitialisation du mot de passe |
 | EF-B01 | US-006 | Saisie d'une opération |
 | EF-B02 | US-007, US-008 | Modification et suppression d'une opération |
 | EF-B03 | US-009 | Liste, filtres, tri et pagination |
-| | US-014 | Un seul budget par catégorie et par mois |
+| EF-B04 | US-010 | Recherche dans les libellés |
+| | US-014 | Un seul budget par catégorie et par mois, mois sans budget |
 | EF-E01 | US-016 | Alertes de budget : répercussion des saisies, détail des dépassements |
 | EF-C01 | US-012, US-013 | Création, modification et suppression des catégories |
 | EF-A05 | US-005 | Suppression du compte confirmée par mot de passe |
@@ -35,10 +37,9 @@ Ce document décrit comment la fonctionnalité centrale de l'application, la ges
 
 ### 2.2 Hors périmètre de cette version
 
-- Réinitialisation du mot de passe.
+- Réception de l'e-mail de réinitialisation et saisie du nouveau mot de passe (assurées par Firebase).
 - E-mail de confirmation de suppression du compte (US-005) : il demande un serveur, non développé.
 - Modification d'un budget et création réussie d'un budget dans Cypress (couvertes par Vitest).
-- Recherche dans les libellés (EF-B04), non encore développée.
 - Purge des opérations supprimées au bout de 30 jours (traitement côté serveur).
 - Tests de performance (ENF01, ENF02).
 - Intégration réelle avec Firebase (authentification, persistance, règles de sécurité).
@@ -120,6 +121,8 @@ Légende de la colonne « Type » : N nominal, E erreur ou refus, L limite.
 | CT-AUTH-04 | US-001, EF-C02 | N | S'inscrire avec une nouvelle adresse | Redirection vers `/dashboard`, la page Catégories liste 12 catégories | `auth.cy.ts` |
 | CT-AUTH-05 | US-001, EF-C02 | E | Provoquer une panne pendant l'inscription, puis réessayer | Message d'erreur, l'utilisateur reste sur `/inscription` ; la même adresse reste utilisable | `auth.cy.ts` |
 | CT-AUTH-06 | US-002, EF-A02 | N | Ouvrir `/operations` sans être connecté, puis se connecter | Retour sur `/operations` | `auth.cy.ts` |
+| CT-AUTH-07 | US-003, EF-A04 | N | Demander un lien pour une adresse connue | Message « Si un compte existe pour cette adresse » | `auth.cy.ts` |
+| CT-AUTH-08 | US-003, EF-A04 | E | Demander un lien pour une adresse inconnue | Même message : l'existence du compte n'est pas révélée | `auth.cy.ts` |
 
 ### 5.2 Saisie d'une opération
 
@@ -161,6 +164,8 @@ Préconditions communes : utilisateur connecté, page `/operations` affichée av
 | CT-OP-14 | EF-B03 | N | Cumuler mois courant, type Dépenses et catégorie Logement | 1 ligne : « Loyer » | `operations-list.cy.ts` |
 | CT-OP-15 | EF-B03 | N | Trier par montant décroissant | Première ligne : « Salaire du mois », 2 000,00 € | `operations-list.cy.ts` |
 | CT-OP-16 | US-009 | L | Parcourir la pagination | Page 1 : 25 lignes et « Précédent » désactivé ; page 2 : 5 lignes et « Suivant » désactivé | `operations-list.cy.ts` |
+| CT-OP-22 | US-009, EF-B03 | N | Lire la date de la première ligne puis cliquer sur son montant | Date au format JJ/MM/AAAA, détail de l'opération ouvert | `operations-list.cy.ts` |
+| CT-OP-23 | US-010, EF-B04 | N | Rechercher « LOY » | 1 ligne « Loyer », « Loy » surligné | `operations-list.cy.ts` |
 
 ### 5.5 Répercussion sur le dashboard et les budgets
 
@@ -177,6 +182,7 @@ Préconditions communes : utilisateur connecté, page `/operations` affichée av
 | CT-BUD-03 | US-016 | N | Ouvrir la liste des budgets sans dépassement | Aucune alerte de dépassement | `budgets.cy.ts` |
 | CT-BUD-04 | US-016, EF-E01 | N | Dépasser un budget puis ouvrir le détail de l'alerte | Fenêtre titrée « Alertes de budget », ligne à 120 %, pas de tableau vide, aucune violation axe | `budgets.cy.ts` |
 | CT-BUD-05 | US-014 | E | Créer un second budget pour la même catégorie et le même mois | Message « Un budget existe déjà », pas d'enregistrement | `budgets.cy.ts` |
+| CT-BUD-06 | US-014, EF-D01 | L | Choisir un mois sans budget puis « Créer un budget pour ce mois » | Message « Aucun budget pour » ce mois, formulaire prérempli sur ce mois | `budgets.cy.ts` |
 
 ### 5.7 Erreurs de chargement et de suppression
 
@@ -312,6 +318,7 @@ En local, `pnpm e2e` utilise Electron : un succès local ne garantit pas le succ
 | ENF-U04 | Les barres de progression des budgets n'avaient pas de nom accessible. | Corrigé : `aria-label` ajouté sur le dashboard et sur les cartes de budget. |
 | Général | Les données sont en mémoire : aucun test ne valide la persistance réelle. L'écriture groupée des catégories, l'annulation du compte après un échec d'inscription et la suppression du compte (US-005) ne sont testées que sur le service en mémoire. | À vérifier à la main avec Firebase. Voir section 9. |
 | US-005 | L'e-mail de confirmation de suppression n'est pas envoyé. | À faire avec l'API. |
+| EF-A04 | Le nouveau mot de passe se saisit sur la page hébergée par Firebase : la durée de validité du lien est celle de Firebase, pas l'heure prévue, et la politique d'EF-A01 ne s'y applique que si elle est configurée dans la console. La page `/mot-de-passe-reset/:token` reste à développer. | Politique à configurer dans la console ; page à faire avec l'API. |
 | US-022 | Le nom de l'éditeur, le contact, l'hébergeur et la région de la base sont affichés « à compléter ». | À renseigner avant toute mise en ligne. |
 | EF-C02 | La suppression d'une catégorie par défaut n'est pas proposée et le service la refuse, mais les règles Firestore ne l'interdisent pas côté serveur. | La protection côté serveur est à prévoir avec l'API. |
 | EF-C01 | Pour une catégorie de revenu, le repli est « Autre revenu » et non « Divers », qui est une catégorie de dépense. Les noms de ces deux catégories ne sont plus modifiables, contrairement à EF-C02 pour les catégories par défaut. | Écarts assumés : la catégorie de repli est retrouvée par son nom. |
@@ -341,4 +348,4 @@ Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et C
 
 Vitest, 07/12/2026, en local : 87 tests sur 87 ; couverture de 87 % des instructions, 78 % des branches, 82 % des fonctions et 90 % des lignes.
 
-Avec les catégories, en local (07/12/2026) : 98 exécutions Cypress pour 87 identifiants, et 102 tests Vitest.
+Avec les catégories, en local (07/12/2026) : 98 exécutions Cypress pour 87 identifiants, et 102 tests Vitest. Avec la recherche, le mot de passe oublié et le mois sans budget : 103 exécutions pour 92 identifiants, et 117 tests Vitest (07/12/2026, en local).

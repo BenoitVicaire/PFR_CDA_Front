@@ -1,16 +1,20 @@
+import { Search } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
-import { Link, useLocation } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 
+import { Highlight } from "@/components/Highlight"
 import { LoadError } from "@/components/LoadError"
 import { MonthPicker } from "@/components/MonthPicker"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useAuth } from "@/hooks/useAuth"
 import { firebaseOperationService } from "@/services/firebase/operation.service"
 import { useCategories } from "@/hooks/useCategories"
-import { toLocalMonth } from "@/lib/date"
+import { formatDate, toLocalMonth } from "@/lib/date"
+import { findMatch } from "@/lib/text"
 import type { Operation } from "@/types"
 
 const PAGE_SIZE = 25
@@ -21,6 +25,7 @@ type SortOption = "date-desc" | "date-asc" | "amount-desc" | "amount-asc"
 
 export function OperationsListPage() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [operations, setOperations] = useState<Operation[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -34,6 +39,7 @@ export function OperationsListPage() {
   const [monthFilter, setMonthFilter] = useState<string>(initialFilters?.month ?? toLocalMonth())
   const [sort, setSort] = useState<SortOption>("date-desc")
   const [page, setPage] = useState(1)
+  const [search, setSearch] = useState("")
 
   useEffect(() => {
     if (!user) return
@@ -43,6 +49,11 @@ export function OperationsListPage() {
       .catch(() => setError("Impossible de charger les opérations."))
       .finally(() => setLoading(false))
   }, [user])
+
+  function updateSearch(value: string) {
+    setSearch(value)
+    setPage(1)
+  }
 
   function updateTypeFilter(value: "all" | "income" | "expense") {
     setTypeFilter(value)
@@ -65,7 +76,9 @@ export function OperationsListPage() {
       .filter((operation) => typeFilter === "all" || operation.type === typeFilter)
       .filter((operation) => categoryFilter === "all" || operation.categoryId === categoryFilter)
       .filter((operation) => !monthFilter || operation.date.startsWith(monthFilter))
-  }, [operations, typeFilter, categoryFilter, monthFilter])
+      // US-010 : la recherche porte sur le libellé et se cumule avec les filtres.
+      .filter((operation) => !search.trim() || findMatch(operation.label ?? "", search) !== null)
+  }, [operations, typeFilter, categoryFilter, monthFilter, search])
 
   const sorted = useMemo(() => {
     const items = [...filtered]
@@ -89,6 +102,12 @@ export function OperationsListPage() {
     [filtered],
   )
 
+  // US-009 : somme des dépenses correspondant aux filtres, toutes pages confondues.
+  const expenseTotal = useMemo(
+    () => filtered.reduce((sum, op) => sum + (op.type === "expense" ? op.amountCents : 0), 0),
+    [filtered],
+  )
+
   const pageCount = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE))
   const pageItems = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
@@ -99,6 +118,18 @@ export function OperationsListPage() {
 			{/* Option de tri et de recherche */}
 		{/* Types */}
       <div className="mt-6 flex flex-wrap items-end gap-3">
+        <InputGroup className="w-full bg-card">
+          <InputGroupAddon>
+            <Search aria-hidden="true" />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            aria-label="Rechercher dans les libellés"
+            placeholder="Rechercher dans les libellés…"
+            value={search}
+            onChange={(event) => updateSearch(event.target.value)}
+          />
+        </InputGroup>
         <Select value={typeFilter} onValueChange={(value) => updateTypeFilter(value as typeof typeFilter)}>
           <SelectTrigger aria-label="Filtrer par type"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -161,22 +192,35 @@ export function OperationsListPage() {
               </TableHeader>
               <TableBody>
                 {pageItems.map((operation) => (
-                  <TableRow key={operation.id}>
+                  // Toute la ligne ouvre le détail à la souris ; au clavier, c'est le lien sur la date.
+                  <TableRow
+                    key={operation.id}
+                    className="cursor-pointer"
+                    onClick={(event) => {
+                      // Un clic sur le lien navigue déjà : ne pas empiler deux fois la page dans l'historique.
+                      if (!(event.target as HTMLElement).closest("a")) navigate(`/operations/${operation.id}`)
+                    }}
+                  >
                     {/* max-w-0 w-full : sur mobile la colonne prend la place restante et son texte est tronqué. */}
                     <TableCell className="w-full max-w-0 sm:w-auto sm:max-w-none">
                       <Link to={`/operations/${operation.id}`} className="block font-medium text-primary">
-                        {operation.date}
+                        {formatDate(operation.date)}
                       </Link>
                       {/* Sous 640 px, catégorie et libellé passent sous la date pour garder le montant visible. */}
                       <span className="block truncate text-xs text-muted-foreground sm:hidden">
                         {categoryById.get(operation.categoryId)?.name ?? "—"}
-                        {operation.label ? ` · ${operation.label}` : ""}
+                        {operation.label ? (
+                          <>
+                            {" · "}
+                            <Highlight text={operation.label} query={search} />
+                          </>
+                        ) : null}
                       </span>
                     </TableCell>
                     <TableCell className="hidden font-medium text-primary sm:table-cell">
                       {categoryById.get(operation.categoryId)?.name ?? "—"}
                     </TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">{operation.label || "—"}</TableCell>
+                    <TableCell className="hidden text-muted-foreground sm:table-cell">{operation.label ? <Highlight text={operation.label} query={search} /> : "—"}</TableCell>
                     <TableCell
                       className={`text-right font-semibold ${operation.type === "income" ? "text-success" : "text-destructive"}`}
                     >
@@ -196,12 +240,17 @@ export function OperationsListPage() {
             </Table>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <p className="font-medium text-primary">
-                Total :{" "}
-                <span className={total >= 0 ? "text-success" : "text-destructive"}>
-                  {CURRENCY.format(total / 100)}
-                </span>
-              </p>
+              <div className="font-medium text-primary">
+                <p>
+                  Total des dépenses : <span className="text-destructive">{CURRENCY.format(expenseTotal / 100)}</span>
+                </p>
+                <p className="text-sm">
+                  Solde :{" "}
+                  <span className={total >= 0 ? "text-success" : "text-destructive"}>
+                    {CURRENCY.format(total / 100)}
+                  </span>
+                </p>
+              </div>
               <div className="flex items-center gap-2">
                 <Button
                   variant="outline"

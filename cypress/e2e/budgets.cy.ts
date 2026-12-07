@@ -1,5 +1,21 @@
 import { expectNoWcagViolations } from "../support/accessibility"
 
+describe("Mois sans budget (US-014, EF-D01)", () => {
+  it("CT-BUD-06 : l'annonce et propose de créer un budget pour ce mois", () => {
+    cy.login()
+    cy.navigateTo("Budgets")
+    cy.contains("a", "Modifier").should("be.visible")
+    // Janvier de l'année précédente : aucun budget dans le jeu de démonstration.
+    cy.contains("button", /^\S+ \d{4}$/).click()
+    cy.get('button[aria-label="Année précédente"]').click()
+    cy.contains("button", /^Jan$/).click()
+
+    cy.contains("h2", `Aucun budget pour janvier ${new Date().getFullYear() - 1}`).should("be.visible")
+    cy.contains("a", "Créer un budget pour ce mois").click()
+    cy.get("button#month").should("contain", `janvier ${new Date().getFullYear() - 1}`)
+  })
+})
+
 describe("Budgets (US-014, US-016)", () => {
   beforeEach(() => {
     cy.login()

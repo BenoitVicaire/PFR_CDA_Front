@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatMonth, shiftMonth, toLocalDate, toLocalMonth } from "./date"
+import { formatDate, formatMonth, shiftMonth, toLocalDate, toLocalMonth } from "./date"
 
 describe("dates en heure locale", () => {
   it("complète le mois et le jour sur deux chiffres", () => {
@@ -18,6 +18,10 @@ describe("dates en heure locale", () => {
     ["2026-03", -11, "2025-04"],
   ])("décale %s de %i mois", (month, delta, expected) => {
     expect(shiftMonth(month, delta)).toBe(expected)
+  })
+
+  it("écrit une date au format français", () => {
+    expect(formatDate("2026-11-05")).toBe("05/11/2026")
   })
 
   it("écrit le mois en français", () => {

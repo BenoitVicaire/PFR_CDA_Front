@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BudgetElement } from "../BudgetElement";
 import { useAuth } from "@/hooks/useAuth";
-import { toLocalMonth } from "@/lib/date";
+import { formatMonth, toLocalMonth } from "@/lib/date";
 import { firebaseOperationService } from "@/services/firebase/operation.service";
 import type { Operation } from "@/types/operation";
 import { getSpentCents, groupBudgetsByAlert } from "../budget-utils";
@@ -98,6 +98,22 @@ export function BudgetsListPage() {
 					<div className="mt-4">
 						<OverBudgetAlert {...groupBudgetsByAlert(budgets, operations)} operations={operations} />
 					</div>
+					{/* US-014 : un mois sans budget le dit et propose d'en créer un, pour ce mois. */}
+					{budgets.length === 0 ? (
+						<div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center">
+							<h2 className="text-base font-semibold text-primary">
+								{monthFilter ? `Aucun budget pour ${formatMonth(monthFilter)}` : "Aucun budget"}
+							</h2>
+							<p className="text-sm text-muted-foreground">
+								Fixez un plafond à une catégorie de dépenses pour suivre sa consommation.
+							</p>
+							<Button asChild variant="outline">
+								<Link to="/budgets/new" state={{ month: monthFilter || currentMonth }}>
+									Créer un budget pour ce mois
+								</Link>
+							</Button>
+						</div>
+					) : null}
 					{/* Composant BudgetElement : Rendu des card de chaque budget */}
 					<section className="space-y-4 mt-4">
 						{budgets.map((b) => (
