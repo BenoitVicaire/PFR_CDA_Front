@@ -23,6 +23,7 @@ describe("Erreurs de chargement (ENF-F03)", () => {
     { to: "Dashboard", message: "Impossible de charger le tableau de bord." },
     { to: "Opérations", message: "Impossible de charger les opérations." },
     { to: "Catégories", message: "Impossible de charger les catégories." },
+    { to: "Statistiques", message: "Impossible de charger les statistiques." },
   ]
 
   PAGES.forEach(({ to, message }) => {

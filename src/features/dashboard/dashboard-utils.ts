@@ -1,4 +1,17 @@
+import { shiftMonth } from "@/lib/date"
+import { totalTypeForMonth } from "@/lib/utils"
 import type { Operation, YearMonth } from "@/types/operation"
+
+/** Solde net (revenus − dépenses) de chacun des `count` mois qui finissent à `endMonth`, du plus ancien au plus récent. */
+export function getBalanceHistory(operations: Operation[], endMonth: YearMonth, count = 12) {
+  return Array.from({ length: count }, (_, index) => {
+    const month = shiftMonth(endMonth, index - count + 1) as YearMonth
+    return {
+      month,
+      cents: totalTypeForMonth(operations, "income", month) - totalTypeForMonth(operations, "expense", month),
+    }
+  })
+}
 
 /** Les `count` opérations les plus récentes d'un mois, supprimées exclues. Fonction pure. */
 export function getRecentOperations(operations: Operation[], month: YearMonth, count = 5): Operation[] {
