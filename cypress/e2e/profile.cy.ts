@@ -69,3 +69,20 @@ describe("Profil : suppression du compte (US-005, EF-A05)", () => {
     cy.location("pathname").should("eq", "/profil")
   })
 })
+
+describe("Informations du profil", () => {
+  it("CT-PRF-06 : change le nom d'affichage, visible aussitôt sur le dashboard", () => {
+    cy.login()
+    cy.navigateTo("Dashboard")
+    cy.contains("Bonjour Marc").should("be.visible")
+    cy.contains("header a", "Profil").click()
+
+    cy.get("#currency").should("have.attr", "readonly")
+    cy.get("#displayName").clear().type("Camille")
+    cy.contains("button", "Enregistrer").click()
+    cy.contains("Profil mis à jour.").should("be.visible")
+    cy.navigateTo("Dashboard")
+
+    cy.contains("Bonjour Camille").should("be.visible")
+  })
+})

@@ -47,6 +47,9 @@ export function DashboardPage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-3">
       <h1 className="text-center text-2xl font-bold text-primary">Tableau de bord</h1>
+      {user?.displayName ? (
+        <p className="truncate text-center text-sm text-muted-foreground">Bonjour {user.displayName}</p>
+      ) : null}
       {loading || categoriesLoading ? (
         <PageSkeleton rows={4} />
       ) : error || categoriesError ? (

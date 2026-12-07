@@ -29,6 +29,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function updateDisplayName(displayName: string) {
+    await firebaseAuthService.updateDisplayName(displayName)
+    // onAuthStateChanged ne signale pas un changement de nom : l'interface est mise à jour ici (EF-A03).
+    setUser((current) => (current ? { ...current, displayName } : current))
+  }
+
   async function deleteAccount(password: string) {
     // Posé avant l'appel : la session se ferme pendant celui-ci, et RequireAuth doit déjà le savoir.
     setAccountDeleted(true)
@@ -49,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login: firebaseAuthService.login,
     register,
     logout: firebaseAuthService.logout,
+    updateDisplayName,
     sendPasswordReset: firebaseAuthService.sendPasswordReset,
   }
 
