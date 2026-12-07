@@ -13,6 +13,7 @@ export interface AuthContextValue {
   login: (email: string, password: string, options?: { rememberMe?: boolean }) => Promise<void>
   register: (email: string, password: string, displayName: string) => Promise<void>
   logout: () => Promise<void>
+  updateDisplayName: (displayName: string) => Promise<void>
   sendPasswordReset: (email: string) => Promise<void>
 }
 

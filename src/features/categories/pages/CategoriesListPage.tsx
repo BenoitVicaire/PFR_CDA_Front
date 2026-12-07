@@ -5,6 +5,7 @@ import { LoadError } from "@/components/LoadError"
 import { Button } from "@/components/ui/button"
 import { CATEGORY_ICONS } from "@/features/categories/category-icons"
 import { useCategories } from "@/hooks/useCategories"
+import { PageSkeleton } from "@/components/PageSkeleton"
 
 export function CategoriesListPage() {
   const { categories, loading, error } = useCategories()
@@ -22,7 +23,7 @@ export function CategoriesListPage() {
       </div>
 
       {loading ? (
-        <p className="mt-4 text-muted-foreground">Chargement…</p>
+        <PageSkeleton rows={6} className="mt-6" />
       ) : error ? (
         <div className="mt-6">
           <LoadError message={error} />

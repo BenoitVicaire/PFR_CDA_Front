@@ -12,7 +12,7 @@ Projet fil rouge de la formation CDA (Concepteur Développeur d'Applications) ce
 - **Budgets** : un plafond mensuel par catégorie de dépenses, reconductible d'un mois sur l'autre, une jauge de consommation (vert, orange, rouge selon le pourcentage utilisé) et une alerte listant les budgets dépassés ou à surveiller.
 - **Catégories** : 12 catégories créées à l'inscription, puis création, modification et suppression de catégories personnalisées (nom, icône, couleur) ; les opérations d'une catégorie supprimée sont réaffectées.
 - **Compte** : inscription, connexion et demande de réinitialisation du mot de passe par e-mail.
-- **Profil** : export des données en JSON ([format](docs/export-donnees.md)) et suppression du compte.
+- **Profil** : nom d'affichage ([paramètres intégrés à cet écran](docs/choix-profil-parametres.md)), export des données en JSON ([format](docs/export-donnees.md)) et suppression du compte.
 
 ## Stack technique
 

@@ -17,6 +17,7 @@ import { firebaseBudgetService } from "@/services/firebase/budget.service"
 import { firebaseCategoryService } from "@/services/firebase/category.service"
 import { firebaseOperationService } from "@/services/firebase/operation.service"
 import type { Category } from "@/types"
+import { toast } from "sonner"
 
 interface DeleteCategoryProps {
   category: Category
@@ -51,6 +52,7 @@ export function DeleteCategory({ category, fallback, onDeleted }: DeleteCategory
     setFailed(false)
     try {
       await firebaseCategoryService.delete(user.id, category.id, fallback.id)
+      toast.success("Catégorie supprimée.")
       onDeleted()
     } catch {
       setFailed(true)

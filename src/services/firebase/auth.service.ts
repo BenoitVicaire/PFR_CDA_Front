@@ -60,6 +60,11 @@ export const firebaseAuthService: AuthService = {
     await signOut(auth)
   },
 
+  async updateDisplayName(displayName) {
+    if (!auth.currentUser) throw new Error("Aucun utilisateur connecté")
+    await updateProfile(auth.currentUser, { displayName })
+  },
+
   async sendPasswordReset(email) {
     auth.languageCode = "fr" // e-mail et page de réinitialisation de Firebase en français
     await sendPasswordResetEmail(auth, email)

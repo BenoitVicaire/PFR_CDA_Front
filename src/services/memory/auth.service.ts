@@ -79,6 +79,15 @@ export const firebaseAuthService: AuthService = {
     setCurrentUser(null)
   },
 
+  async updateDisplayName(displayName) {
+    if ((window as Window & { e2eFailServices?: boolean }).e2eFailServices) throw new Error("Panne simulée")
+    const account = currentUser ? accounts.get(currentUser.email) : undefined
+    if (!account) throw new Error("Aucun utilisateur connecté")
+    // Comme Firebase, sans prévenir les abonnés. Copie : le compte de démonstration reste intact.
+    currentUser = { ...account.user, displayName }
+    accounts.set(currentUser.email, { ...account, user: currentUser })
+  },
+
   async sendPasswordReset(email) {
     // Aucun e-mail en mémoire ; comme Firebase, une adresse inconnue est signalée par un code d'erreur.
     if ((window as Window & { e2eFailServices?: boolean }).e2eFailServices) throw new Error("Panne simulée")
