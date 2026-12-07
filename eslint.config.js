@@ -20,6 +20,24 @@ export default defineConfig([
     },
   },
   {
+    // DC-001 : hors des services, aucun accès direct à Firebase ni à une implémentation ; tout passe par `@/services`.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/services/**", "src/lib/firebase.ts", "src/test/**", "src/**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^(firebase(/|$)|@/lib/firebase$|@/services/(firebase|memory)(/|$))",
+              message: "Passer par `@/services` (DC-001).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Composants shadcn générés : ils exportent aussi leurs variantes `cva`
     // (buttonVariants, toggleVariants…). On ne modifie pas ces fichiers.
     files: ["src/components/ui/**/*.{ts,tsx}"],

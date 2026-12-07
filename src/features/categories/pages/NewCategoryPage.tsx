@@ -6,7 +6,7 @@ import { isNameTaken } from "@/features/categories/category-utils"
 import { DuplicateCategoryError } from "@/features/categories/errors"
 import type { CategoryFormValues } from "@/features/categories/schemas"
 import { useAuth } from "@/hooks/useAuth"
-import { firebaseCategoryService } from "@/services/firebase/category.service"
+import { categoryService } from "@/services"
 import { toast } from "sonner"
 
 /** US-012, EF-C01 : création d'une catégorie personnalisée. */
@@ -17,9 +17,9 @@ export function NewCategoryPage() {
   async function handleSubmit(values: CategoryFormValues) {
     if (!user) return
     // Vérification côté client ; l'API Laravel devra aussi l'imposer (contrainte unique en base).
-    const categories = await firebaseCategoryService.list(user.id)
+    const categories = await categoryService.list(user.id)
     if (isNameTaken(categories, values.name)) throw new DuplicateCategoryError()
-    await firebaseCategoryService.create(user.id, { ...values, isDefault: false })
+    await categoryService.create(user.id, { ...values, isDefault: false })
     toast.success("Catégorie créée.")
     navigate("/categories")
   }

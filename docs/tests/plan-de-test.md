@@ -58,7 +58,7 @@ La fonctionnalité repose sur un enchaînement d'écrans (connexion, liste, form
 
 Le backend est en cours de migration (Firebase aujourd'hui, API Laravel ensuite). Les tests ne doivent dépendre ni de l'un ni de l'autre, afin d'être rapides, reproductibles et sans secret à gérer.
 
-L'application accède aux données uniquement par des services typés (`OperationService`, `CategoryService`, `BudgetService`, `AuthService`). Une version en mémoire de ces services est fournie dans `src/services/memory/`. En mode `e2e`, Vite substitue ces fichiers aux implémentations Firebase au moment du build (alias dans `vite.config.ts`). Les composants ne sont pas modifiés et aucune requête réseau n'est émise.
+L'application accède aux données uniquement par des services typés (`OperationService`, `CategoryService`, `BudgetService`, `AuthService`). Une version en mémoire de ces services est fournie dans `src/services/memory/`. Les écrans importent les services depuis le point d'entrée `@/services` ; en mode `e2e`, Vite le remplace par `src/services/memory/index.ts` au moment du build (alias dans `vite.config.ts`). Les composants ne sont pas modifiés et aucune requête réseau n'est émise.
 
 Conséquences :
 
@@ -365,4 +365,4 @@ Les 73 exécutions correspondent à 62 identifiants : CT-ERR-03, CT-A11Y-15 et C
 
 Vitest, 07/12/2026, en local : 87 tests sur 87 ; couverture de 87 % des instructions, 78 % des branches, 82 % des fonctions et 90 % des lignes.
 
-Avec les catégories, en local (07/12/2026) : 98 exécutions Cypress pour 87 identifiants, et 102 tests Vitest. Avec la recherche, le mot de passe oublié et le mois sans budget : 103 exécutions pour 92 identifiants, et 117 tests Vitest (07/12/2026, en local). Avec la reconduction des budgets et les statistiques : 107 exécutions pour 95 identifiants, et 125 tests Vitest (07/12/2026, en local). Avec le profil et les confirmations : 108 exécutions pour 96 identifiants, et 137 tests Vitest (07/12/2026, en local). Après le nettoyage du code (Audit1), la suite est inchangée en volume et passe entièrement en local (07/12/2026).
+Avec les catégories, en local (07/12/2026) : 98 exécutions Cypress pour 87 identifiants, et 102 tests Vitest. Avec la recherche, le mot de passe oublié et le mois sans budget : 103 exécutions pour 92 identifiants, et 117 tests Vitest (07/12/2026, en local). Avec la reconduction des budgets et les statistiques : 107 exécutions pour 95 identifiants, et 125 tests Vitest (07/12/2026, en local). Avec le profil et les confirmations : 108 exécutions pour 96 identifiants, et 137 tests Vitest (07/12/2026, en local). Après le nettoyage du code (Audit1), la suite est inchangée en volume et passe entièrement en local (07/12/2026). Avec le point d'entrée unique des services (DC-001) et la traduction des erreurs d'authentification : 108 exécutions Cypress (Chrome) et 145 tests Vitest (07/12/2026, en local).

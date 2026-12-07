@@ -1,5 +1,4 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { FirebaseError } from "firebase/app"
 import { Mail } from "lucide-react"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
@@ -12,6 +11,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { toAuthErrorMessage } from "@/features/auth/auth-errors"
 import { forgotPasswordSchema, type ForgotPasswordFormValues } from "@/features/auth/schemas"
 import { useAuth } from "@/hooks/useAuth"
+import { AuthError } from "@/services/auth-service"
 
 /** US-003, EF-A04 : demande d'un lien de réinitialisation par e-mail. */
 export function ForgotPasswordPage() {
@@ -34,7 +34,7 @@ export function ForgotPasswordPage() {
       setSent(true)
     } catch (error) {
       // EF-A04 : une adresse inconnue donne la même réponse qu'une adresse connue (anti-énumération).
-      if (error instanceof FirebaseError && error.code === "auth/user-not-found") setSent(true)
+      if (error instanceof AuthError && error.code === "user-not-found") setSent(true)
       else setFormError(toAuthErrorMessage(error, "login"))
     }
   }

@@ -13,9 +13,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
-import { firebaseBudgetService } from "@/services/firebase/budget.service"
-import { firebaseCategoryService } from "@/services/firebase/category.service"
-import { firebaseOperationService } from "@/services/firebase/operation.service"
+import { budgetService, categoryService, operationService } from "@/services"
 import type { Category } from "@/types"
 import { toast } from "sonner"
 
@@ -36,7 +34,7 @@ export function DeleteCategory({ category, fallback, onDeleted }: DeleteCategory
 
   useEffect(() => {
     if (!user) return
-    Promise.all([firebaseOperationService.list(user.id), firebaseBudgetService.list(user.id)])
+    Promise.all([operationService.list(user.id), budgetService.list(user.id)])
       .then(([operations, budgets]) =>
         setUsage({
           operations: operations.filter((item) => !item.deletedAt && item.categoryId === category.id).length,
@@ -51,7 +49,7 @@ export function DeleteCategory({ category, fallback, onDeleted }: DeleteCategory
     if (!user) return
     setFailed(false)
     try {
-      await firebaseCategoryService.delete(user.id, category.id, fallback.id)
+      await categoryService.delete(user.id, category.id, fallback.id)
       toast.success("Catégorie supprimée.")
       onDeleted()
     } catch {

@@ -3,7 +3,7 @@ import type { BudgetService } from "@/services/budget-service"
 import { getUserData, nextId } from "./store"
 
 /** Implémentation en mémoire de {@link BudgetService} pour les tests de bout en bout. */
-export const firebaseBudgetService: BudgetService = {
+export const memoryBudgetService: BudgetService = {
   async list(userId, month) {
     const budgets = getUserData(userId).budgets
     return structuredClone(month ? budgets.filter((budget) => budget.month === month) : budgets)

@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { isActive } from "@/features/operations/operation-utils"
 import { useAuth } from "@/hooks/useAuth"
 import { formatCents } from "@/lib/format"
-import { firebaseOperationService } from "@/services/firebase/operation.service"
+import { operationService } from "@/services"
 import { useCategories } from "@/hooks/useCategories"
 import { formatDate, toLocalMonth } from "@/lib/date"
 import { findMatch } from "@/lib/text"
@@ -46,7 +46,7 @@ export function OperationsListPage() {
 
   useEffect(() => {
     if (!user) return
-    firebaseOperationService
+    operationService
       .list(user.id)
       .then(setOperations)
       .catch(() => setError("Impossible de charger les opérations."))

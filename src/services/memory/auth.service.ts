@@ -1,10 +1,8 @@
-import { FirebaseError } from "firebase/app"
-
 import { seedDefaultCategories } from "@/features/categories/seed-default-categories"
-import type { AuthService } from "@/services/auth-service"
+import { AuthError, type AuthService } from "@/services/auth-service"
 import type { User } from "@/types"
 
-import { firebaseCategoryService } from "./category.service"
+import { memoryCategoryService } from "./category.service"
 import { DEMO_USER } from "./seed"
 import { deleteUserData, nextId } from "./store"
 
@@ -37,10 +35,10 @@ export function resetAccounts() {
 
 /**
  * Implémentation en mémoire de {@link AuthService} pour les tests de bout en bout.
- * Le compte de démonstration est défini dans `seed.ts`. Les erreurs reprennent les codes Firebase
- * pour que `toAuthErrorMessage` produise les mêmes messages qu'en production.
+ * Le compte de démonstration est défini dans `seed.ts`. Elle lève les mêmes {@link AuthError}
+ * que la version Firebase : les messages sont donc ceux de la production.
  */
-export const firebaseAuthService: AuthService = {
+export const memoryAuthService: AuthService = {
   onAuthStateChanged(callback) {
     listeners.add(callback)
     queueMicrotask(() => callback(currentUser))
@@ -51,14 +49,14 @@ export const firebaseAuthService: AuthService = {
 
   async register(email, password, displayName) {
     if (accounts.has(email)) {
-      throw new FirebaseError("auth/email-already-in-use", "Email already in use")
+      throw new AuthError("email-already-in-use")
     }
     const user: User = { id: nextId("user"), email, displayName, currency: "EUR" }
     accounts.set(email, { user, password })
     // Comme Firebase : l'utilisateur est connecté dès la création du compte, avant les catégories.
     setCurrentUser(user)
     try {
-      await seedDefaultCategories(firebaseCategoryService, user.id)
+      await seedDefaultCategories(memoryCategoryService, user.id)
     } catch (error) {
       accounts.delete(email)
       setCurrentUser(null)
@@ -70,7 +68,7 @@ export const firebaseAuthService: AuthService = {
   async login(email, password) {
     const account = accounts.get(email)
     if (!account || account.password !== password) {
-      throw new FirebaseError("auth/invalid-credential", "Invalid credential")
+      throw new AuthError("invalid-credential")
     }
     setCurrentUser(account.user)
   },
@@ -89,15 +87,15 @@ export const firebaseAuthService: AuthService = {
   },
 
   async sendPasswordReset(email) {
-    // Aucun e-mail en mémoire ; comme Firebase, une adresse inconnue est signalée par un code d'erreur.
+    // Aucun e-mail en mémoire ; comme Firebase, une adresse inconnue est signalée par une erreur.
     if ((window as Window & { e2eFailServices?: boolean }).e2eFailServices) throw new Error("Panne simulée")
-    if (!accounts.has(email)) throw new FirebaseError("auth/user-not-found", "User not found")
+    if (!accounts.has(email)) throw new AuthError("user-not-found")
   },
 
   async deleteAccount(password) {
     const account = currentUser ? accounts.get(currentUser.email) : undefined
     if (!account || account.password !== password) {
-      throw new FirebaseError("auth/invalid-credential", "Invalid credential")
+      throw new AuthError("invalid-credential")
     }
     deleteUserData(account.user.id)
     accounts.delete(account.user.email)

@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { OperationForm } from "@/features/operations/OperationForm"
 import type { OperationFormValues } from "@/features/operations/schemas"
 import { useAuth } from "@/hooks/useAuth"
-import { firebaseOperationService } from "@/services/firebase/operation.service"
+import { operationService } from "@/services"
 import { toast } from "sonner"
 
 export function NewOperationPage() {
@@ -13,7 +13,7 @@ export function NewOperationPage() {
 
   async function handleSubmit(values: OperationFormValues) {
     if (!user) return
-    await firebaseOperationService.create(user.id, {
+    await operationService.create(user.id, {
       type: values.type,
       amountCents: Math.round(values.amount * 100),
       date: values.date,

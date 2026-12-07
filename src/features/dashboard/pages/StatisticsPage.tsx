@@ -11,7 +11,7 @@ import { isActive } from "@/features/operations/operation-utils"
 import { useAuth } from "@/hooks/useAuth"
 import { useCategories } from "@/hooks/useCategories"
 import { toLocalMonth } from "@/lib/date"
-import { firebaseOperationService } from "@/services/firebase/operation.service"
+import { operationService } from "@/services"
 import type { Operation } from "@/types"
 
 /** US-018, US-020 : les tendances sur 12 mois et les postes les plus lourds du mois en cours. */
@@ -25,7 +25,7 @@ export function StatisticsPage() {
 
   useEffect(() => {
     if (!user) return
-    firebaseOperationService
+    operationService
       .list(user.id)
       .then(setOperations)
       .catch(() => setError("Impossible de charger les statistiques."))

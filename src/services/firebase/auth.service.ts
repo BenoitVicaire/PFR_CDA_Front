@@ -17,6 +17,7 @@ import {
 import { seedDefaultCategories } from "@/features/categories/seed-default-categories"
 import { auth } from "@/lib/firebase"
 import type { AuthService } from "@/services/auth-service"
+import { rethrowAuthError, toAuthError } from "@/services/firebase/auth-error"
 import { firebaseCategoryService } from "@/services/firebase/category.service"
 import { deleteUserData } from "@/services/firebase/user-data"
 import type { User } from "@/types"
@@ -38,14 +39,14 @@ export const firebaseAuthService: AuthService = {
   },
 
   async register(email, password, displayName) {
-    const credential = await createUserWithEmailAndPassword(auth, email, password)
+    const credential = await createUserWithEmailAndPassword(auth, email, password).catch(rethrowAuthError)
     try {
       await updateProfile(credential.user, { displayName })
       await seedDefaultCategories(firebaseCategoryService, credential.user.uid)
     } catch (error) {
       // On garde l'erreur d'origine même si la suppression du compte échoue aussi.
       await deleteUser(credential.user).catch(() => {})
-      throw error
+      throw toAuthError(error)
     }
     return toUser(credential.user)
   },
@@ -53,7 +54,7 @@ export const firebaseAuthService: AuthService = {
   async login(email, password, options) {
     const persistence = options?.rememberMe === false ? browserSessionPersistence : browserLocalPersistence
     await setPersistence(auth, persistence)
-    await signInWithEmailAndPassword(auth, email, password)
+    await signInWithEmailAndPassword(auth, email, password).catch(rethrowAuthError)
   },
 
   async logout() {
@@ -67,14 +68,15 @@ export const firebaseAuthService: AuthService = {
 
   async sendPasswordReset(email) {
     auth.languageCode = "fr" // e-mail et page de réinitialisation de Firebase en français
-    await sendPasswordResetEmail(auth, email)
+    await sendPasswordResetEmail(auth, email).catch(rethrowAuthError)
   },
 
   async deleteAccount(password) {
     const user = auth.currentUser
     if (!user?.email) throw new Error("Aucun utilisateur connecté")
     // Vérifie le mot de passe avant d'effacer quoi que ce soit ; Firebase exige aussi une connexion récente.
-    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password))
+    const credential = EmailAuthProvider.credential(user.email, password)
+    await reauthenticateWithCredential(user, credential).catch(rethrowAuthError)
     // Les données d'abord : les règles Firestore refusent l'accès une fois le compte supprimé.
     // Si la suite échoue, relancer la suppression suffit.
     await deleteUserData(user.uid)
