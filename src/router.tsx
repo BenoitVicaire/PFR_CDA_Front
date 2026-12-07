@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from "react-router-dom"
+import { createBrowserRouter, Navigate, type RouteObject } from "react-router-dom"
 
 import { AuthLayout } from "@/components/layout/AuthLayout"
 import { PrivateLayout } from "@/components/layout/PrivateLayout"
@@ -11,7 +11,6 @@ import { LogoutPage } from "@/features/auth/pages/LogoutPage"
 import { RegisterPage } from "@/features/auth/pages/RegisterPage"
 import { ResetPasswordPage } from "@/features/auth/pages/ResetPasswordPage"
 import { ProfilePage } from "@/features/account/pages/ProfilePage"
-import { SettingsPage } from "@/features/account/pages/SettingsPage"
 import { BudgetsListPage } from "@/features/budgets/pages/BudgetsListPage"
 import { CategoriesListPage } from "@/features/categories/pages/CategoriesListPage"
 import { EditCategoryPage } from "@/features/categories/pages/EditCategoryPage"
@@ -75,7 +74,8 @@ export const routes: RouteObject[] = [
               { path: "/budgets/:id/edit", element: <EditBudgetPage /> },
               { path: "/statistiques", element: <StatisticsPage /> },
               { path: "/profil", element: <ProfilePage /> },
-              { path: "/parametres", element: <SettingsPage /> },
+              // Paramètres fusionnés avec le Profil (docs/choix-profil-parametres.md).
+              { path: "/parametres", element: <Navigate to="/profil" replace /> },
 			  
             ],
           },

@@ -51,3 +51,12 @@ describe("nom d'affichage (US-004, EF-A03)", () => {
     expect(screen.getByLabelText("Devise")).toHaveAttribute("readonly")
   })
 })
+
+describe("ancienne adresse des paramètres", () => {
+  it("redirige vers le profil", async () => {
+    const { router } = await renderApp("/parametres")
+
+    await screen.findByRole("heading", { name: "Profil" })
+    expect(router.state.location.pathname).toBe("/profil")
+  })
+})
