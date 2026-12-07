@@ -41,7 +41,7 @@ export function PrivateHeader() {
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           {/* US-006, ENF-U03 : saisie accessible depuis toute page ; sur mobile c'est le « + » de BottomNav. */}
           <Button asChild size="sm">
-            <Link to="/operations/new">
+            <Link to="/operations/nouveau">
               <Plus aria-hidden="true" />
               <span className="sr-only lg:not-sr-only">Nouvelle opération</span>
             </Link>

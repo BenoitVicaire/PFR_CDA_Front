@@ -81,7 +81,7 @@ export const routes: RouteObject[] = [
                 lazy: lazyPage(() => import("@/features/operations/pages/OperationsListPage"), "OperationsListPage"),
               },
               {
-                path: "/operations/new",
+                path: "/operations/nouveau",
                 lazy: lazyPage(() => import("@/features/operations/pages/NewOperationPage"), "NewOperationPage"),
               },
               {
@@ -104,9 +104,12 @@ export const routes: RouteObject[] = [
                 path: "/budgets",
                 lazy: lazyPage(() => import("@/features/budgets/pages/BudgetsListPage"), "BudgetsListPage"),
               },
-              { path: "/budgets/new", lazy: lazyPage(() => import("@/features/budgets/pages/NewBudget"), "NewBudget") },
               {
-                path: "/budgets/:id/edit",
+                path: "/budgets/nouveau",
+                lazy: lazyPage(() => import("@/features/budgets/pages/NewBudgetPage"), "NewBudgetPage"),
+              },
+              {
+                path: "/budgets/:id/modifier",
                 lazy: lazyPage(() => import("@/features/budgets/pages/EditBudgetPage"), "EditBudgetPage"),
               },
               {

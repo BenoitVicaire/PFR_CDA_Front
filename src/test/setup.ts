@@ -5,8 +5,7 @@ import { afterEach, vi } from "vitest"
 import { resetAccounts } from "@/services/memory/auth.service"
 import { resetData } from "@/services/memory/store"
 
-// Les pages sont chargées à la demande : le premier affichage d'une page importe son fichier,
-// ce qui peut dépasser la seconde d'attente par défaut.
+// Les écrans enchaînent plusieurs lectures : la seconde d'attente par défaut est juste sur une machine chargée.
 configure({ asyncUtilTimeout: 5000 })
 
 // jsdom n'implémente pas ces API du navigateur, utilisées par Radix et Recharts.

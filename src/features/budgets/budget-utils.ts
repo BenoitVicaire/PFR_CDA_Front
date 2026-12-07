@@ -1,5 +1,6 @@
-import type { Budget, BudgetStatus } from "@/types/budget"
-import type { Operation } from "@/types/operation"
+import { isActive } from "@/features/operations/operation-utils"
+import type { Budget, BudgetStatus } from "@/types"
+import type { Operation } from "@/types"
 import { shiftMonth } from "@/lib/date"
 
 /**
@@ -13,11 +14,16 @@ import { shiftMonth } from "@/lib/date"
  */
 export function getSpentCents(budget: Budget, operations: Operation[]): number {
   return operations
-    .filter((op) => !op.deletedAt)
+    .filter(isActive)
     .filter((op) => op.type === "expense")
     .filter((op) => op.categoryId === budget.categoryId)
     .filter((op) => op.date.startsWith(budget.month))
     .reduce((sum, op) => sum + op.amountCents, 0)
+}
+
+/** Part du plafond consommée, arrondie à l'entier ; peut dépasser 100. */
+export function getPercent(spentCents: number, capCents: number): number {
+  return Math.round((spentCents / capCents) * 100)
 }
 
 /**

@@ -9,7 +9,7 @@ describe("Catégories (US-012, US-013, EF-C01)", () => {
     cy.get("#name").type(name)
     cy.get('[aria-label="Sport"]').click()
     cy.get('[aria-label="Violet"]').click()
-    cy.contains("button", "Créer").click()
+    cy.contains("button", "Valider").click()
   }
 
   it("CT-CAT-01 : crée une catégorie, proposée ensuite à la saisie d'une opération", () => {

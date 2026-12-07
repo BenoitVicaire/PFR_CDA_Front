@@ -1,49 +1,49 @@
-import type { BudgetBalanceProps, BudgetElementProps } from "@/types/budget"
-import { CATEGORY_ICONS } from "../categories/category-icons"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress"
-import { getStatus } from "./budget-utils"
-import { formatCents } from "@/lib/format"
-import { Check, CircleAlert, SquarePen, TriangleAlert } from "lucide-react"
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { SquarePen } from "lucide-react"
 import { Link } from "react-router-dom"
 
-const STATUS_UI = {
-  ok: { icon: Check, text: "text-success", background: "bg-success-100", bar: "bg-success" },
-  warning: { icon: TriangleAlert, text: "text-warning-foreground", background: "bg-warning", bar: "bg-warning" },
-  over: { icon: CircleAlert, text: "text-destructive", background: "bg-destructive/10", bar: "bg-destructive" },
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Progress } from "@/components/ui/progress"
+import { BUDGET_STATUS_UI } from "@/features/budgets/budget-status"
+import { getPercent, getStatus } from "@/features/budgets/budget-utils"
+import { CATEGORY_ICONS } from "@/features/categories/category-icons"
+import { formatCents } from "@/lib/format"
+import { cn } from "@/lib/utils"
+import type { Budget, BudgetStatus, Category } from "@/types"
+
+interface BudgetElementProps {
+  budget: Budget
+  category?: Category
+  spentCents: number
 }
 
-function BudgetBalance({ status, remainingCents }: BudgetBalanceProps) {
-  const MESSAGES = {
+function BudgetBalance({ status, remainingCents }: { status: BudgetStatus; remainingCents: number }) {
+  const messages = {
     ok: `${formatCents(remainingCents)} restants`,
     warning: "Budget presque atteint",
     over: `Dépassement : +${formatCents(Math.abs(remainingCents))}`,
   }
-
-  const { icon: Icon, text } = STATUS_UI[status]
+  const { icon: Icon, text } = BUDGET_STATUS_UI[status]
 
   return (
     <p className={cn("flex items-center gap-1.5 text-sm", text)}>
-      <Icon className="size-4" />
-      {MESSAGES[status]}
+      <Icon className="size-4" aria-hidden="true" />
+      {messages[status]}
     </p>
   )
 }
 
+/** Carte d'un budget : consommation, état et accès à la modification. */
 export function BudgetElement({ budget, category, spentCents }: BudgetElementProps) {
   const CategoryIcon = category ? CATEGORY_ICONS[category.icon] : undefined
   const status = getStatus(spentCents, budget.capCents)
-  const { icon: StatusIcon, text, background } = STATUS_UI[status]
-  const percent = Math.round((spentCents / budget.capCents) * 100)
+  const { icon: StatusIcon, badge, bar } = BUDGET_STATUS_UI[status]
+  const percent = getPercent(spentCents, budget.capCents)
 
   return (
     <Card>
-      {/* Icon titre et % */}
       <CardHeader>
         <CardTitle className="flex items-center gap-3 text-primary">
-          {/* Icon */}
           <span
             className={cn(
               "flex size-8 shrink-0 items-center justify-center rounded-full",
@@ -51,42 +51,30 @@ export function BudgetElement({ budget, category, spentCents }: BudgetElementPro
             )}
             style={category ? { backgroundColor: `var(--${category.color})` } : undefined}
           >
-            {CategoryIcon ? <CategoryIcon className="size-4" /> : null}
+            {CategoryIcon ? <CategoryIcon className="size-4" aria-hidden="true" /> : null}
           </span>
-          {/* Titre */}
-          {category?.name ?? "Catégorie Inconnue"}
-          {/* % */}
-          <div
-            className={cn(
-              "ml-auto flex items-center gap-1 text-sm font-semibold rounded-full px-2.5 py-1",
-              text,
-              background,
-            )}
-          >
-            <StatusIcon className="size-4" />
+          {category?.name ?? "Catégorie inconnue"}
+          <div className={cn("ml-auto flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold", badge)}>
+            <StatusIcon className="size-4" aria-hidden="true" />
             {percent} %
           </div>
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {/* Progress bar */}
         <Progress
           aria-label={`Budget ${category?.name ?? ""}`}
-          value={(spentCents / budget.capCents) * 100}
-          indicatorClassName={STATUS_UI[status].bar}
+          value={Math.min(percent, 100)}
+          indicatorClassName={bar}
         />
-        {/* Actuel / max */}
         <div className="flex gap-1">
-          <span className="text-primary">{spentCents / 100} €</span>
-          <span className="text-muted-foreground">/ {budget.capCents / 100} €</span>
+          <span className="text-primary">{formatCents(spentCents)}</span>
+          <span className="text-muted-foreground">/ {formatCents(budget.capCents)}</span>
         </div>
-        <div className=" flex items-center justify-between gap-3">
-          {/* Balance / alerte */}
+        <div className="flex items-center justify-between gap-3">
           <BudgetBalance status={status} remainingCents={budget.capCents - spentCents} />
-          {/* Bouton Modifier */}
-          <Button asChild variant={"outline"} size="sm" className="bg-card text-primary">
-            <Link to={`/budgets/${budget.id}/edit`}>
-              <SquarePen /> Modifier
+          <Button asChild variant="outline" size="sm" className="bg-card text-primary">
+            <Link to={`/budgets/${budget.id}/modifier`}>
+              <SquarePen aria-hidden="true" /> Modifier
             </Link>
           </Button>
         </div>

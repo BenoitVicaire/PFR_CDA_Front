@@ -1,6 +1,7 @@
 import { formatMonth, shiftMonth } from "@/lib/date"
 import { formatCents } from "@/lib/format"
-import { totalTypeForMonth } from "@/lib/utils"
+import { totalTypeForMonth } from "@/features/operations/operation-utils"
+import { cn } from "@/lib/utils"
 import type { Operation } from "@/types"
 
 /** Solde, revenus et dépenses du mois, comparés au mois précédent (US-017, EF-F01). */
@@ -25,8 +26,8 @@ export function BalanceCard({ operations, month }: { operations: Operation[]; mo
     <section className="rounded-xl border border-border bg-card p-4">
       <h2 className="text-sm text-muted-foreground">Solde</h2>
       <div className="flex items-center gap-2">
-        <p className={`text-3xl font-bold ${balanceClass}`}>{formatCents(balance)}</p>
-        <p className={`text-xs font-medium ${trend.className}`}>
+        <p className={cn("text-3xl font-bold", balanceClass)}>{formatCents(balance)}</p>
+        <p className={cn("text-xs font-medium", trend.className)}>
           {trend.arrow} vs {previousLabel}
         </p>
       </div>

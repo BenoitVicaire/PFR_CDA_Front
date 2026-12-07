@@ -8,6 +8,10 @@ import { routes } from "@/router"
 import { firebaseAuthService } from "@/services/memory/auth.service"
 import { DEMO_USER } from "@/services/memory/seed"
 
+// Les pages sont chargées à la demande (router.tsx). Les importer d'avance évite qu'un test attende
+// la compilation de sa page, plus ou moins longue selon la machine.
+import.meta.glob(["../pages/*.tsx", "../features/*/pages/*.tsx"], { eager: true })
+
 /** Monte l'application réelle sur une adresse, avec les services en mémoire. */
 export async function renderApp(path: string, { loggedIn = true } = {}) {
   if (loggedIn) await firebaseAuthService.login(DEMO_USER.email, DEMO_USER.password)

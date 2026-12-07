@@ -75,7 +75,7 @@ describe("création (US-012)", () => {
     await user.click(screen.getByRole("radio", { name: "Revenu" }))
     await user.click(screen.getByRole("radio", { name: "Travail" }))
     await user.click(screen.getByRole("radio", { name: "Vert" }))
-    await user.click(screen.getByRole("button", { name: "Créer" }))
+    await user.click(screen.getByRole("button", { name: "Valider" }))
 
     await screen.findByRole("heading", { name: "Catégories" })
     expect(await byName("Freelance")).toMatchObject({
@@ -90,7 +90,7 @@ describe("création (US-012)", () => {
     const { user } = await renderApp("/categories/nouvelle")
 
     await user.type(await screen.findByLabelText("Nom"), "transport")
-    await user.click(screen.getByRole("button", { name: "Créer" }))
+    await user.click(screen.getByRole("button", { name: "Valider" }))
 
     expect(await screen.findByText("Une catégorie porte déjà ce nom.")).toBeInTheDocument()
     expect(await categories()).toHaveLength(12)

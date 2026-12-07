@@ -1,19 +1,20 @@
+import { PageLayout } from "@/components/PageLayout"
 import { MonthPicker } from "@/components/MonthPicker"
 import { Button } from "@/components/ui/button"
 import { useCategories } from "@/hooks/useCategories"
 import { LoadError } from "@/components/LoadError"
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { BudgetElement } from "../BudgetElement"
+import { BudgetElement } from "@/features/budgets/BudgetElement"
 import { useAuth } from "@/hooks/useAuth"
 import { formatMonth, toLocalMonth } from "@/lib/date"
 import { firebaseOperationService } from "@/services/firebase/operation.service"
-import type { Operation } from "@/types/operation"
-import { getSpentCents, groupBudgetsByAlert } from "../budget-utils"
-import { OverBudgetAlert } from "../OverBudgetAlert"
-import type { Budget } from "@/types/budget"
+import type { Operation } from "@/types"
+import { getSpentCents, groupBudgetsByAlert } from "@/features/budgets/budget-utils"
+import { OverBudgetAlert } from "@/features/budgets/OverBudgetAlert"
+import type { Budget } from "@/types"
 import { firebaseBudgetService } from "@/services/firebase/budget.service"
-import { CarryOverBudgets } from "../CarryOverBudgets"
+import { CarryOverBudgets } from "@/features/budgets/CarryOverBudgets"
 import { PageSkeleton } from "@/components/PageSkeleton"
 
 export function BudgetsListPage() {
@@ -26,10 +27,6 @@ export function BudgetsListPage() {
 
   const [monthFilter, setMonthFilter] = useState<string>(currentMonth)
   const { categoryById, error: categoriesError } = useCategories()
-
-  function updateMonthFilter(value: string) {
-    setMonthFilter(value)
-  }
 
   // Tous les budgets sont lus : la reconduction a besoin du mois précédent.
   const budgets = monthFilter ? allBudgets.filter((b) => b.month === monthFilter) : allBudgets
@@ -51,40 +48,28 @@ export function BudgetsListPage() {
   }, [user])
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 py-12">
-      {/* En tête */}
-      <div>
-        <h1 className="text-3xl font-bold text-primary text-center">Budget</h1>
-
-        {/* Option de la table et boutons */}
-        {/* flex-wrap : sur petit écran les boutons passent à la ligne (ENF-C02). */}
-        <div className="flex flex-wrap items-center gap-3 mt-6">
-          <MonthPicker value={monthFilter} onChange={updateMonthFilter} />
-          <Button asChild className="sm:ml-auto">
-            <Link to="/budgets/new">+ Ajouter un budget</Link>
-          </Button>
-        </div>
+    <PageLayout title="Budgets">
+      {/* flex-wrap : sur petit écran les boutons passent à la ligne (ENF-C02). */}
+      <div className="flex flex-wrap items-center gap-3">
+        <MonthPicker value={monthFilter} onChange={setMonthFilter} />
+        <Button asChild className="sm:ml-auto">
+          <Link to="/budgets/nouveau">+ Ajouter un budget</Link>
+        </Button>
       </div>
 
       {/* La reconduction vise un mois précis : rien à proposer sur « Tous les mois ». */}
       {!loading && !error && monthFilter ? (
-        <div className="mt-3">
-          <CarryOverBudgets budgets={allBudgets} month={monthFilter} onDone={reloadBudgets} />
-        </div>
+        <CarryOverBudgets budgets={allBudgets} month={monthFilter} onDone={reloadBudgets} />
       ) : null}
 
       {loading ? (
-        <PageSkeleton className="mt-6" />
+        <PageSkeleton />
       ) : error || categoriesError ? (
-        <div className="mt-6">
-          <LoadError message={error ?? categoriesError!} />
-        </div>
+        <LoadError message={error ?? categoriesError!} />
       ) : (
         <>
           {/* US-016 : ne s'affiche que s'il y a un budget dépassé ou à surveiller. */}
-          <div className="mt-4">
-            <OverBudgetAlert {...groupBudgetsByAlert(budgets, operations)} operations={operations} />
-          </div>
+          <OverBudgetAlert {...groupBudgetsByAlert(budgets, operations)} operations={operations} />
           {/* US-014 : un mois sans budget le dit et propose d'en créer un, pour ce mois. */}
           {budgets.length === 0 ? (
             <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center">
@@ -95,14 +80,13 @@ export function BudgetsListPage() {
                 Fixez un plafond à une catégorie de dépenses pour suivre sa consommation.
               </p>
               <Button asChild variant="outline">
-                <Link to="/budgets/new" state={{ month: monthFilter || currentMonth }}>
+                <Link to="/budgets/nouveau" state={{ month: monthFilter || currentMonth }}>
                   Créer un budget pour ce mois
                 </Link>
               </Button>
             </div>
           ) : null}
-          {/* Composant BudgetElement : Rendu des card de chaque budget */}
-          <section className="space-y-4 mt-4">
+          <section className="space-y-4">
             {budgets.map((b) => (
               <BudgetElement
                 key={b.id}
@@ -114,6 +98,6 @@ export function BudgetsListPage() {
           </section>
         </>
       )}
-    </section>
+    </PageLayout>
   )
 }

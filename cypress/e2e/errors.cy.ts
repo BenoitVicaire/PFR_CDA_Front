@@ -59,6 +59,6 @@ describe("Erreurs de chargement (ENF-F03)", () => {
     cy.get('[role="alertdialog"]').contains("button", "Supprimer").click()
 
     cy.contains("La suppression a échoué").should("be.visible")
-    cy.location("pathname").should("match", /\/edit$/)
+    cy.location("pathname").should("match", /\/modifier$/)
   })
 })

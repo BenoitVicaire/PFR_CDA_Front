@@ -3,7 +3,7 @@ describe("Opérations : saisie (US-006, EF-B01)", () => {
     cy.login()
     cy.navigateTo("Opérations")
     cy.contains("a", "Ajouter").click()
-    cy.location("pathname").should("eq", "/operations/new")
+    cy.location("pathname").should("eq", "/operations/nouveau")
   })
 
   it("CT-OP-01 : enregistre une dépense et l'affiche dans la liste", () => {
@@ -31,7 +31,7 @@ describe("Opérations : saisie (US-006, EF-B01)", () => {
     cy.contains("button", "Valider").click()
 
     cy.contains("Le montant doit être supérieur à zéro").should("be.visible")
-    cy.location("pathname").should("eq", "/operations/new")
+    cy.location("pathname").should("eq", "/operations/nouveau")
   })
 
   it("CT-OP-04 : exige le choix d'une catégorie", () => {
@@ -39,7 +39,7 @@ describe("Opérations : saisie (US-006, EF-B01)", () => {
     cy.contains("button", "Valider").click()
 
     cy.contains("Catégorie requise").should("be.visible")
-    cy.location("pathname").should("eq", "/operations/new")
+    cy.location("pathname").should("eq", "/operations/nouveau")
   })
 
   it("CT-OP-05 : accepte une date prévisionnelle dans les 5 ans à venir", () => {
@@ -61,7 +61,7 @@ describe("Opérations : saisie (US-006, EF-B01)", () => {
     cy.contains("button", "Valider").click()
 
     cy.contains("La date doit être à 5 ans près d'aujourd'hui").should("be.visible")
-    cy.location("pathname").should("eq", "/operations/new")
+    cy.location("pathname").should("eq", "/operations/nouveau")
   })
 
   it("CT-OP-06 : n'enregistre rien lorsque la saisie est annulée", () => {

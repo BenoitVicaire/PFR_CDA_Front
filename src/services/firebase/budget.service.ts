@@ -11,8 +11,8 @@ import {
   writeBatch,
 } from "firebase/firestore"
 import { db } from "@/lib/firebase"
-import type { BudgetService } from "../budget-service"
-import type { Budget } from "@/types/budget"
+import type { BudgetService } from "@/services/budget-service"
+import type { Budget } from "@/types"
 
 function budgetsRef(userId: string) {
   return collection(db, "users", userId, "budgets")

@@ -26,7 +26,7 @@ export function NewCategoryPage() {
 
   return (
     <CategoryCard title="Nouvelle catégorie">
-      <CategoryForm submitLabel="Créer" onSubmit={handleSubmit} onCancel={() => navigate("/categories")} />
+      <CategoryForm submitLabel="Valider" onSubmit={handleSubmit} onCancel={() => navigate("/categories")} />
     </CategoryCard>
   )
 }

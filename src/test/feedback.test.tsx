@@ -13,7 +13,7 @@ describe("confirmations et chargement (P4-03 § 3 et § 4)", () => {
   })
 
   it("confirme l'enregistrement d'une opération", async () => {
-    const { user } = await renderApp("/operations/new")
+    const { user } = await renderApp("/operations/nouveau")
 
     await user.type(await screen.findByLabelText("Montant"), "12")
     await selectOption(user, "Catégorie", "Transport")

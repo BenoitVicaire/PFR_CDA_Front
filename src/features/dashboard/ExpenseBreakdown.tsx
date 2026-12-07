@@ -5,7 +5,7 @@ import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
 import { getCategoryShares } from "@/features/dashboard/dashboard-utils"
 import { formatCents } from "@/lib/format"
 import type { Category, Operation } from "@/types"
-import type { YearMonth } from "@/types/operation"
+import type { YearMonth } from "@/types"
 
 const CHART_CONFIG = { amount: { label: "Dépenses" } } satisfies ChartConfig
 

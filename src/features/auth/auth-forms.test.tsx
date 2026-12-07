@@ -17,7 +17,7 @@ describe("connexion (US-002, EF-A02)", () => {
 
     await logIn(user, DEMO_USER.password)
 
-    await screen.findByRole("heading", { name: "Budget" })
+    await screen.findByRole("heading", { name: "Budgets" })
     expect(router.state.location.pathname).toBe("/budgets")
   })
 

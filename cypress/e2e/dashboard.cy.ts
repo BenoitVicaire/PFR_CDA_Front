@@ -10,7 +10,7 @@ describe("Dashboard : compte neuf (US-017)", () => {
     cy.contains("h1", "Tableau de bord").should("be.visible")
     cy.contains("Aucune opération pour l'instant").should("be.visible")
     cy.contains("a", "Ajouter ma première opération").click()
-    cy.location("pathname").should("eq", "/operations/new")
+    cy.location("pathname").should("eq", "/operations/nouveau")
   })
 })
 
@@ -52,7 +52,7 @@ describe("Dashboard (US-017, EF-F01)", () => {
   it("CT-DASH-07 : permet d'ajouter une opération depuis l'en-tête", () => {
     cy.contains("header a", "Nouvelle opération").click()
 
-    cy.location("pathname").should("eq", "/operations/new")
+    cy.location("pathname").should("eq", "/operations/nouveau")
   })
 
   it("CT-DASH-06 : donne les dépenses des 12 derniers mois en texte", () => {

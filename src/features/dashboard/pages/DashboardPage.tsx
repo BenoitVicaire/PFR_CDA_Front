@@ -1,3 +1,4 @@
+import { PageLayout } from "@/components/PageLayout"
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 
@@ -12,6 +13,7 @@ import { ExpenseBreakdown } from "@/features/dashboard/ExpenseBreakdown"
 import { MonthlyExpenses } from "@/features/dashboard/MonthlyExpenses"
 import { MonthSwitcher } from "@/features/dashboard/MonthSwitcher"
 import { RecentOperations } from "@/features/dashboard/RecentOperations"
+import { isActive } from "@/features/operations/operation-utils"
 import { useAuth } from "@/hooks/useAuth"
 import { useCategories } from "@/hooks/useCategories"
 import { shiftMonth, toLocalMonth } from "@/lib/date"
@@ -42,11 +44,10 @@ export function DashboardPage() {
   }, [user])
 
   const monthBudgets = budgets.filter((budget) => budget.month === month)
-  const hasOperations = operations.some((operation) => !operation.deletedAt)
+  const hasOperations = operations.some(isActive)
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-3">
-      <h1 className="text-center text-2xl font-bold text-primary">Tableau de bord</h1>
+    <PageLayout title="Tableau de bord">
       {user?.displayName ? (
         <p className="truncate text-center text-sm text-muted-foreground">Bonjour {user.displayName}</p>
       ) : null}
@@ -61,7 +62,7 @@ export function DashboardPage() {
             Ajoutez un premier revenu ou une première dépense pour voir votre situation du mois.
           </p>
           <Button asChild>
-            <Link to="/operations/new">Ajouter ma première opération</Link>
+            <Link to="/operations/nouveau">Ajouter ma première opération</Link>
           </Button>
         </section>
       ) : (
@@ -76,6 +77,6 @@ export function DashboardPage() {
           <RecentOperations operations={operations} month={month} categoryById={categoryById} />
         </>
       )}
-    </div>
+    </PageLayout>
   )
 }
