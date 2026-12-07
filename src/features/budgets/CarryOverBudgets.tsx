@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button"
 import { planCarryOver } from "@/features/budgets/budget-utils"
 import { useAuth } from "@/hooks/useAuth"
 import { formatMonth, shiftMonth } from "@/lib/date"
-import { firebaseBudgetService } from "@/services/firebase/budget.service"
+import { budgetService } from "@/services"
 import type { Budget } from "@/types"
 
 interface CarryOverBudgetsProps {
@@ -46,7 +46,7 @@ export function CarryOverBudgets({ budgets, month, onDone }: CarryOverBudgetsPro
     setSaving(true)
     setResult(null)
     try {
-      await firebaseBudgetService.saveMany(user.id, creations, updates)
+      await budgetService.saveMany(user.id, creations, updates)
       await onDone()
       setResult({ month, message: `${plural(count, "budget")} repris de ${previousName}.`, failed: false })
     } catch {

@@ -8,12 +8,12 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: [
-      // Modes `e2e` et `test` (Vitest) : les services Firebase sont remplacés par leur version en mémoire.
+      // Modes `e2e` et `test` (Vitest) : le point d'entrée des services désigne leur version en mémoire.
       ...(mode === "e2e" || mode === "test"
         ? [
             {
-              find: /^@\/services\/firebase\/(.*)$/,
-              replacement: path.resolve(import.meta.dirname, "./src/services/memory/$1"),
+              find: /^@\/services$/,
+              replacement: path.resolve(import.meta.dirname, "./src/services/memory/index.ts"),
             },
           ]
         : []),

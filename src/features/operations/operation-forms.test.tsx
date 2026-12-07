@@ -2,11 +2,11 @@ import { screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { toLocalDate } from "@/lib/date"
-import { firebaseOperationService } from "@/services/memory/operation.service"
+import { operationService } from "@/services"
 import { DEMO_USER } from "@/services/memory/seed"
 import { breakServices, renderApp, selectOption } from "@/test/render-app"
 
-const list = () => firebaseOperationService.list(DEMO_USER.id)
+const list = () => operationService.list(DEMO_USER.id)
 
 describe("saisie d'une opération (US-006, EF-B01)", () => {
   it("enregistre le montant en centimes puis revient à la liste", async () => {
@@ -73,7 +73,7 @@ describe("modification et suppression (US-007, US-008, EF-B02)", () => {
     await user.click(screen.getByRole("button", { name: "Enregistrer" }))
 
     await screen.findByRole("heading", { name: "Opérations" })
-    expect(await firebaseOperationService.get(DEMO_USER.id, "op-seed-food-1")).toMatchObject({ amountCents: 2000 })
+    expect(await operationService.get(DEMO_USER.id, "op-seed-food-1")).toMatchObject({ amountCents: 2000 })
   })
 
   it("supprime logiquement après confirmation", async () => {
@@ -84,7 +84,7 @@ describe("modification et suppression (US-007, US-008, EF-B02)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Supprimer" }))
 
     await screen.findByRole("heading", { name: "Opérations" })
-    const deleted = await firebaseOperationService.get(DEMO_USER.id, "op-seed-food-1")
+    const deleted = await operationService.get(DEMO_USER.id, "op-seed-food-1")
     expect(deleted?.deletedAt).not.toBeNull()
   })
 

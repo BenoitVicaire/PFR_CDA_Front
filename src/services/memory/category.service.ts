@@ -3,7 +3,7 @@ import type { CategoryService } from "@/services/category-service"
 import { getUserData, nextId } from "./store"
 
 /** Implémentation en mémoire de {@link CategoryService} pour les tests de bout en bout. */
-export const firebaseCategoryService: CategoryService = {
+export const memoryCategoryService: CategoryService = {
   async list(userId) {
     return structuredClone(getUserData(userId).categories)
   },

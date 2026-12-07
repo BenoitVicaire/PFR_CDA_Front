@@ -1,5 +1,24 @@
 import type { User } from "@/types"
 
+export type AuthErrorCode =
+  | "email-already-in-use"
+  | "invalid-email"
+  | "weak-password"
+  | "too-many-requests"
+  | "invalid-credential"
+  | "user-not-found"
+
+/** Refus attendu d'une opération d'authentification, sans dépendance à Firebase (DC-001). */
+export class AuthError extends Error {
+  readonly code: AuthErrorCode
+
+  constructor(code: AuthErrorCode) {
+    super(code)
+    this.name = "AuthError"
+    this.code = code
+  }
+}
+
 export interface AuthService {
   onAuthStateChanged(callback: (user: User | null) => void): () => void
   /**

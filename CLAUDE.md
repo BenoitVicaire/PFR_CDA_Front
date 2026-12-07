@@ -76,6 +76,7 @@ src/
 ```
 
 - Définir une interface par domaine (ex. `OperationService`) dans `services/`, l'implémenter dans `services/firebase/`.
+- Les écrans importent depuis `@/services` uniquement ; chaque service est exporté par `services/index.ts` et par `services/memory/index.ts` (tests).
 - Les types métier (`types/`) ne dépendent pas de Firebase (pas de `Timestamp`, `DocumentReference` qui fuient hors de `services/firebase/`).
 - Config Firebase dans `.env.local` (`VITE_FIREBASE_*`), jamais commitée.
 - Montants : manipuler en **centimes (entiers)** pour éviter les erreurs d'arrondi ; formater avec `Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })`.
