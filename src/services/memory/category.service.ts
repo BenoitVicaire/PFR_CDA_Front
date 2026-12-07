@@ -22,11 +22,17 @@ export const firebaseCategoryService: CategoryService = {
     Object.assign(category, data)
   },
 
-  async delete(userId, categoryId) {
+  async delete(userId, categoryId, fallbackCategoryId) {
     const data = getUserData(userId)
     if (data.categories.find((item) => item.id === categoryId)?.isDefault) {
       throw new Error("Une catégorie par défaut ne peut pas être supprimée")
     }
+    data.operations
+      .filter((item) => item.categoryId === categoryId)
+      .forEach((item) => {
+        item.categoryId = fallbackCategoryId
+      })
+    data.budgets = data.budgets.filter((item) => item.categoryId !== categoryId)
     data.categories = data.categories.filter((item) => item.id !== categoryId)
   },
 }
