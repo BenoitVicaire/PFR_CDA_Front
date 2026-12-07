@@ -39,6 +39,17 @@ describe("Accessibilité des autres écrans (ENF-U04)", () => {
     })
   })
 
+  it("CT-A11Y-22 : le profil et la confirmation de suppression sont conformes", () => {
+    cy.login()
+    cy.contains("header a", "Profil").click()
+    cy.contains("h2", "Zone dangereuse").should("be.visible")
+    expectNoWcagViolations()
+
+    cy.contains("button", "Supprimer mon compte").click()
+    cy.get("#delete-password").should("be.visible")
+    expectNoWcagViolations()
+  })
+
   it("CT-A11Y-17 : la création d'un budget et son sélecteur de mois sont conformes", () => {
     cy.login()
     cy.navigateTo("Budgets")

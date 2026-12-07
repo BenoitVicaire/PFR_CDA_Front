@@ -10,4 +10,9 @@ export interface AuthService {
   login(email: string, password: string, options?: { rememberMe?: boolean }): Promise<void>
   logout(): Promise<void>
   sendPasswordReset(email: string): Promise<void>
+  /**
+   * Vérifie le mot de passe, supprime toutes les données puis le compte connecté (US-005, EF-A05).
+   * L'e-mail de confirmation prévu par EF-A05 demande un serveur : il viendra avec l'API.
+   */
+  deleteAccount(password: string): Promise<void>
 }

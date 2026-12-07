@@ -3,7 +3,9 @@ import {
   browserSessionPersistence,
   createUserWithEmailAndPassword,
   deleteUser,
+  EmailAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
@@ -16,6 +18,7 @@ import { seedDefaultCategories } from "@/features/categories/seed-default-catego
 import { auth } from "@/lib/firebase"
 import type { AuthService } from "@/services/auth-service"
 import { firebaseCategoryService } from "@/services/firebase/category.service"
+import { deleteUserData } from "@/services/firebase/user-data"
 import type { User } from "@/types"
 
 function toUser(firebaseUser: FirebaseUser): User {
@@ -59,5 +62,16 @@ export const firebaseAuthService: AuthService = {
 
   async sendPasswordReset(email) {
     await sendPasswordResetEmail(auth, email)
+  },
+
+  async deleteAccount(password) {
+    const user = auth.currentUser
+    if (!user?.email) throw new Error("Aucun utilisateur connecté")
+    // Vérifie le mot de passe avant d'effacer quoi que ce soit ; Firebase exige aussi une connexion récente.
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password))
+    // Les données d'abord : les règles Firestore refusent l'accès une fois le compte supprimé.
+    // Si la suite échoue, relancer la suppression suffit.
+    await deleteUserData(user.uid)
+    await deleteUser(user)
   },
 }
