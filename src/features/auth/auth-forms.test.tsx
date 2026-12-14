@@ -95,3 +95,31 @@ describe("suppression du compte (US-005, EF-A05)", () => {
     expect(router.state.location.pathname).toBe("/connexion")
   })
 })
+
+describe("nouveau mot de passe (US-003, EF-A04)", () => {
+  const PASSWORD = "Nouveau-mdp-123"
+  const link = (token: string) => `/mot-de-passe-reset/${token}?email=${encodeURIComponent(DEMO_USER.email)}`
+
+  async function submit(user: UserEvent) {
+    await user.type(await screen.findByLabelText("Nouveau mot de passe"), PASSWORD)
+    await user.type(screen.getByLabelText("Confirmer le mot de passe"), PASSWORD)
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }))
+  }
+
+  it("enregistre puis renvoie à la connexion", async () => {
+    const { router, user } = await renderApp(link("jeton-valide"), { loggedIn: false })
+
+    await submit(user)
+
+    await screen.findByRole("heading", { name: "Connexion" })
+    expect(router.state.location.pathname).toBe("/connexion")
+  })
+
+  it("signale un lien périmé", async () => {
+    const { user } = await renderApp(link("perime"), { loggedIn: false })
+
+    await submit(user)
+
+    expect(await screen.findByText(/invalide ou a expiré/)).toBeInTheDocument()
+  })
+})

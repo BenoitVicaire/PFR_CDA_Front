@@ -15,6 +15,7 @@ export interface AuthContextValue {
   logout: () => Promise<void>
   updateDisplayName: (displayName: string) => Promise<void>
   sendPasswordReset: (email: string) => Promise<void>
+  resetPassword: (email: string, token: string, password: string) => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

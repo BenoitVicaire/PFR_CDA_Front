@@ -9,6 +9,8 @@ export function toAuthErrorMessage(error: unknown, context: "register" | "login"
         return "Adresse email invalide."
       case "weak-password":
         return "Mot de passe trop faible."
+      case "invalid-reset-link":
+        return "Ce lien est invalide ou a expiré. Demandez-en un nouveau."
       case "too-many-requests":
         return "Trop de tentatives. Réessayez dans quelques minutes."
       case "invalid-credential":

@@ -7,6 +7,7 @@ export type AuthErrorCode =
   | "too-many-requests"
   | "invalid-credential"
   | "user-not-found"
+  | "invalid-reset-link"
 
 /** Refus attendu d'une opération d'authentification, sans dépendance à Firebase (DC-001). */
 export class AuthError extends Error {
@@ -31,6 +32,8 @@ export interface AuthService {
   /** Change le nom d'affichage du compte connecté (US-004, EF-A03). */
   updateDisplayName(displayName: string): Promise<void>
   sendPasswordReset(email: string): Promise<void>
+  /** Choisit un nouveau mot de passe avec le jeton reçu par e-mail (US-003, EF-A04). */
+  resetPassword(email: string, token: string, password: string): Promise<void>
   /**
    * Vérifie le mot de passe, supprime toutes les données puis le compte connecté (US-005, EF-A05).
    * L'e-mail de confirmation prévu par EF-A05 demande un serveur : il viendra avec l'API.
