@@ -75,6 +75,8 @@ Le backend actuel est **Firebase**. Il sera remplacé par une **[API Laravel](ht
 
 Pour que ce passage ne touche qu'une seule couche, les composants n'importent jamais le SDK Firebase : tout accès aux données passe par les interfaces de `src/services/`. Les écrans importent les services depuis un point d'entrée unique, `src/services/index.ts` (`import { budgetService } from "@/services"`) ; une règle ESLint interdit de le contourner. Migrer vers Laravel revient à écrire de nouvelles implémentations de ces services et à les désigner dans ce fichier, sans réécrire les écrans.
 
+Les services de l'API sont dans `src/services/laravel/`. Pour les utiliser, démarrer l'API (`php artisan serve`), puis lancer `pnpm dev:laravel` (adresse par défaut : `http://localhost:8000/api`, modifiable avec `VITE_API_URL`). Ils couvrent la connexion, l'inscription, la liste des catégories et les opérations. Les budgets, la gestion des catégories et du compte attendent leurs routes.
+
 Les erreurs d'authentification suivent le même principe : chaque implémentation les traduit en `AuthError`, avec des codes propres à l'application.
 
 ## Tests
