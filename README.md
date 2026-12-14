@@ -28,7 +28,7 @@ Projet fil rouge de la formation CDA (Concepteur Développeur d'Applications) ce
 | Formulaires | [React Hook Form](https://react-hook-form.com/get-started) |
 | Validation | [Zod](https://zod.dev/) |
 | Graphiques | [Recharts](https://recharts.org/en-US/guide) |
-| Données et authentification (phase 1) | [Firebase](https://firebase.google.com/docs) (Auth et Firestore) |
+| Données et authentification | API [Laravel](https://laravel.com/docs) (jetons Sanctum) |
 | Gestionnaire de paquets | [pnpm](https://pnpm.io/motivation) |
 
 ## Installation
@@ -37,7 +37,7 @@ Projet fil rouge de la formation CDA (Concepteur Développeur d'Applications) ce
 pnpm install
 ```
 
-Copier `.env.example` en `.env.local` et renseigner les variables `VITE_FIREBASE_*` de votre projet Firebase.
+Démarrer d'abord l'API (`php artisan serve` dans le projet du back). Si elle n'est pas à `http://localhost:8000/api`, copier `.env.example` en `.env.local` et renseigner `VITE_API_URL`.
 
 ```bash
 pnpm dev      # serveur de développement
@@ -52,7 +52,7 @@ pnpm format   # formatage Prettier (pnpm format:check pour vérifier seulement)
 src/
   components/    # composants réutilisables (components/ui = shadcn)
   features/      # un dossier par domaine : operations, budgets, categories, dashboard, auth
-  services/      # accès aux données : index.ts (point d'entrée), interfaces, firebase/ (actuel), memory/ (tests)
+  services/      # accès aux données : index.ts (point d'entrée), interfaces, laravel/ (actuel), firebase/ (ancien), memory/ (tests)
   types/         # types métier partagés
   hooks/  lib/   # hooks et utilitaires
 ```
@@ -71,11 +71,11 @@ Renseigner l'éditeur, le contact, l'hébergeur et la région de la base dans `s
 
 ## De Firebase à Laravel
 
-Le backend actuel est **Firebase**. Il sera remplacé par une **[API Laravel](https://laravel.com/docs)** dans une seconde phase.
+Le backend est l'**[API Laravel](https://laravel.com/docs)**, qui a remplacé **Firebase** (DC-001).
 
-Pour que ce passage ne touche qu'une seule couche, les composants n'importent jamais le SDK Firebase : tout accès aux données passe par les interfaces de `src/services/`. Les écrans importent les services depuis un point d'entrée unique, `src/services/index.ts` (`import { budgetService } from "@/services"`) ; une règle ESLint interdit de le contourner. Migrer vers Laravel revient à écrire de nouvelles implémentations de ces services et à les désigner dans ce fichier, sans réécrire les écrans.
+Ce passage n'a touché qu'une seule couche, car les composants n'importent jamais un backend : tout accès aux données passe par les interfaces de `src/services/`. Les écrans importent les services depuis un point d'entrée unique, `src/services/index.ts` (`import { budgetService } from "@/services"`) ; une règle ESLint interdit de le contourner. Ce fichier désigne les services de `src/services/laravel/`. En local, les e-mails de l'API sont écrits dans son journal (`MAIL_MAILER=log`).
 
-Les services de l'API sont dans `src/services/laravel/`. Pour les utiliser, démarrer l'API (`php artisan serve`), puis lancer `pnpm dev:laravel` (adresse par défaut : `http://localhost:8000/api`, modifiable avec `VITE_API_URL`). Ils couvrent toutes les méthodes des services : compte, catégories, opérations et budgets. En local, les e-mails de l'API sont écrits dans son journal (`MAIL_MAILER=log`).
+Le code Firebase (`src/services/firebase/`) est conservé pour l'instant ; son retrait reste à faire.
 
 Les erreurs d'authentification suivent le même principe : chaque implémentation les traduit en `AuthError`, avec des codes propres à l'application.
 
