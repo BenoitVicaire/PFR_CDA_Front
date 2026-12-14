@@ -9,6 +9,6 @@ export const LEGAL_INFO = {
   contactEmail: "budgetpersocontact@gmail.com",
   /** Hébergeur du site web : nom, adresse et téléphone. */
   host: "",
-  /** Région de la base, lue dans la console Firebase. */
-  firestoreRegion: "",
+  /** Hébergeur de l'API et de la base de données, et pays d'hébergement. */
+  dataHost: "",
 }

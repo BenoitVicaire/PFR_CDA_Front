@@ -25,7 +25,7 @@ const MISSING_LABELS: Record<keyof typeof LEGAL_INFO, string> = {
   publisherName: "nom et prénom",
   contactEmail: "adresse e-mail",
   host: "nom, adresse et téléphone de l'hébergeur",
-  firestoreRegion: "région Firestore",
+  dataHost: "hébergeur de l'API et de la base, et pays",
 }
 
 /** Valeur de `legal-info.ts`, ou mention « à compléter » mise en évidence tant qu'elle est vide. */

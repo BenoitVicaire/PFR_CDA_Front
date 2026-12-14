@@ -9,7 +9,7 @@ export type AuthErrorCode =
   | "user-not-found"
   | "invalid-reset-link"
 
-/** Refus attendu d'une opération d'authentification, sans dépendance à Firebase (DC-001). */
+/** Refus attendu d'une opération d'authentification, indépendant du backend (DC-001). */
 export class AuthError extends Error {
   readonly code: AuthErrorCode
 
