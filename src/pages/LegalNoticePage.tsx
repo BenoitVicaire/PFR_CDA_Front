@@ -21,7 +21,9 @@ export function LegalNoticePage() {
         <p>
           Site web : <LegalInfo field="host" />
         </p>
-        <p>Authentification et données : Google Firebase (Firebase Authentication et Cloud Firestore).</p>
+        <p>
+          Authentification et données : <LegalInfo field="dataHost" />
+        </p>
       </LegalSection>
 
       <LegalSection title="Propriété intellectuelle">

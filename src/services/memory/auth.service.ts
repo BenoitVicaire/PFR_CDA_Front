@@ -36,7 +36,7 @@ export function resetAccounts() {
 /**
  * Implémentation en mémoire de {@link AuthService} pour les tests de bout en bout.
  * Le compte de démonstration est défini dans `seed.ts`. Elle lève les mêmes {@link AuthError}
- * que la version Firebase : les messages sont donc ceux de la production.
+ * que la version de l'API : les messages sont donc ceux de la production.
  */
 export const memoryAuthService: AuthService = {
   onAuthStateChanged(callback) {
@@ -53,7 +53,7 @@ export const memoryAuthService: AuthService = {
     }
     const user: User = { id: nextId("user"), email, displayName, currency: "EUR" }
     accounts.set(email, { user, password })
-    // Comme Firebase : l'utilisateur est connecté dès la création du compte, avant les catégories.
+    // L'utilisateur est connecté dès la création du compte, avant les catégories.
     setCurrentUser(user)
     try {
       await seedDefaultCategories(memoryCategoryService, user.id)
@@ -81,13 +81,13 @@ export const memoryAuthService: AuthService = {
     if ((window as Window & { e2eFailServices?: boolean }).e2eFailServices) throw new Error("Panne simulée")
     const account = currentUser ? accounts.get(currentUser.email) : undefined
     if (!account) throw new Error("Aucun utilisateur connecté")
-    // Comme Firebase, sans prévenir les abonnés. Copie : le compte de démonstration reste intact.
+    // Sans prévenir les abonnés. Copie : le compte de démonstration reste intact.
     currentUser = { ...account.user, displayName }
     accounts.set(currentUser.email, { ...account, user: currentUser })
   },
 
   async sendPasswordReset(email) {
-    // Aucun e-mail en mémoire ; comme Firebase, une adresse inconnue est signalée par une erreur.
+    // Aucun e-mail en mémoire ; une adresse inconnue est signalée par une erreur, que l'écran ne révèle pas.
     if ((window as Window & { e2eFailServices?: boolean }).e2eFailServices) throw new Error("Panne simulée")
     if (!accounts.has(email)) throw new AuthError("user-not-found")
   },

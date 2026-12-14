@@ -24,8 +24,7 @@ Quand du code implémente une US / EF / ENF, citer l'identifiant (commit, PR ou 
 | Composants | **shadcn/ui** (style `radix-vega`, primitives `radix-ui`), icônes `lucide-react` |
 | Styles | **Tailwind CSS v4** — config dans `src/index.css` (`@theme`), **pas** de `tailwind.config.ts` |
 | Police | Inter (`@fontsource-variable/inter`) |
-| Back (phase 1) | **Firebase** (Auth + Firestore) — pas encore installé |
-| Back (phase 2) | **API Laravel** — remplacera Firebase |
+| Back | **API Laravel** (jetons Sanctum), projet `Projet_PFR_CDA_Back` |
 
 Symfony 7 / MySQL mentionnés dans la conception ne sont plus d'actualité.
 
@@ -57,11 +56,11 @@ Le thème est encore celui par défaut (`neutral`). Les tokens de P4-05 doivent 
 - Règle métier des jauges de budget (US-016 / EF-E01) : < 80 % vert, 80–100 % orange, > 100 % rouge — **toujours couleur + icône + texte** (ENF-U04). L'orange n'est jamais utilisé pour du texte fin.
 - Accessibilité WCAG 2.1 AA : labels sur tous les champs, focus visible, `DialogTitle` obligatoire.
 
-## Architecture : préparer la migration Firebase → Laravel
+## Architecture : une couche de services
 
-Les composants React **ne doivent jamais importer le SDK Firebase directement**. Tout accès aux données passe par une couche de services typée, pour que le passage à Laravel ne touche que cette couche.
+Les composants React **n'appellent jamais l'API directement**. Tout accès aux données passe par une couche de services typée (DC-001).
 
-Structure cible (à créer au fur et à mesure) :
+Structure :
 
 ```
 src/
@@ -69,16 +68,17 @@ src/
   components/        # composants applicatifs réutilisables
   features/<domaine>/ # écrans et logique par domaine (operations, categories, budgets, dashboard, auth)
   services/          # interfaces + implémentations d'accès aux données
-    firebase/        # implémentation actuelle
+    laravel/         # implémentation sur l'API
+    memory/          # implémentation en mémoire (tests)
   types/             # types métier partagés (Operation, Category, Budget…)
-  lib/               # utilitaires (utils.ts, firebase.ts pour l'init)
+  lib/               # utilitaires (utils.ts…)
   hooks/
 ```
 
-- Définir une interface par domaine (ex. `OperationService`) dans `services/`, l'implémenter dans `services/firebase/`.
+- Définir une interface par domaine (ex. `OperationService`) dans `services/`, l'implémenter dans `services/laravel/` et `services/memory/`.
 - Les écrans importent depuis `@/services` uniquement ; chaque service est exporté par `services/index.ts` et par `services/memory/index.ts` (tests).
-- Les types métier (`types/`) ne dépendent pas de Firebase (pas de `Timestamp`, `DocumentReference` qui fuient hors de `services/firebase/`).
-- Config Firebase dans `.env.local` (`VITE_FIREBASE_*`), jamais commitée.
+- Les types métier (`types/`) ne dépendent pas du format de l'API : la conversion (`snake_case`, identifiants numériques) reste dans `services/laravel/`.
+- Adresse de l'API : `VITE_API_URL` dans `.env.local`, jamais commitée.
 - Montants : manipuler en **centimes (entiers)** pour éviter les erreurs d'arrondi ; formater avec `Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })`.
 
 ## Branches et tests

@@ -18,7 +18,7 @@ export function PrivacyPolicyPage() {
           </li>
           <li>Budget : opérations (montant, date, libellé, catégorie), catégories et budgets que vous saisissez.</li>
         </ul>
-        <p>Le mot de passe est géré par Firebase Authentication : l'éditeur n'y a pas accès.</p>
+        <p>Le mot de passe n'est enregistré que sous forme chiffrée (hachage) : personne ne peut le relire.</p>
       </LegalSection>
 
       <LegalSection title="Finalités et base légale">
@@ -34,17 +34,14 @@ export function PrivacyPolicyPage() {
         <p>
           Vos données sont conservées tant que votre compte existe. Une opération supprimée n'apparaît plus dans
           l'application mais reste enregistrée jusqu'à la suppression du compte, qui efface définitivement l'ensemble.
-          Google conserve les adresses IP de connexion quelques semaines et peut mettre jusqu'à 180 jours à retirer un
-          compte supprimé de ses sauvegardes.
         </p>
       </LegalSection>
 
       <LegalSection title="Destinataires et hébergement">
         <p>
-          Les données sont hébergées par Google Firebase, sous-traitant de l'éditeur. Région d'hébergement de la base :{" "}
-          <LegalInfo field="firestoreRegion" />. L'authentification Firebase traite vos données (e-mail, mot de passe,
-          adresse IP) aux États-Unis, dans le cadre du Data Privacy Framework entre l'Union européenne et les
-          États-Unis.
+          Les données sont enregistrées par l'API de Budget Perso, hébergée par : <LegalInfo field="dataHost" />. Des
+          e-mails sont envoyés à votre adresse pour réinitialiser le mot de passe et confirmer la suppression du compte.
+          L'adresse IP sert à limiter les tentatives de connexion.
         </p>
       </LegalSection>
 

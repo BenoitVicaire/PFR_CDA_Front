@@ -52,7 +52,7 @@ pnpm format   # formatage Prettier (pnpm format:check pour vérifier seulement)
 src/
   components/    # composants réutilisables (components/ui = shadcn)
   features/      # un dossier par domaine : operations, budgets, categories, dashboard, auth
-  services/      # accès aux données : index.ts (point d'entrée), interfaces, laravel/ (actuel), firebase/ (ancien), memory/ (tests)
+  services/      # accès aux données : index.ts (point d'entrée), interfaces, laravel/ (API), memory/ (tests)
   types/         # types métier partagés
   hooks/  lib/   # hooks et utilitaires
 ```
@@ -75,7 +75,7 @@ Le backend est l'**[API Laravel](https://laravel.com/docs)**, qui a remplacé **
 
 Ce passage n'a touché qu'une seule couche, car les composants n'importent jamais un backend : tout accès aux données passe par les interfaces de `src/services/`. Les écrans importent les services depuis un point d'entrée unique, `src/services/index.ts` (`import { budgetService } from "@/services"`) ; une règle ESLint interdit de le contourner. Ce fichier désigne les services de `src/services/laravel/`. En local, les e-mails de l'API sont écrits dans son journal (`MAIL_MAILER=log`).
 
-Le code Firebase (`src/services/firebase/`) est conservé pour l'instant ; son retrait reste à faire.
+Le code, la dépendance et la configuration Firebase ont été retirés.
 
 Les erreurs d'authentification suivent le même principe : chaque implémentation les traduit en `AuthError`, avec des codes propres à l'application.
 
@@ -88,7 +88,7 @@ pnpm test           # tests unitaires et de formulaires
 pnpm test:coverage  # avec le rapport de couverture
 ```
 
-Les tests de bout en bout utilisent [Cypress](https://docs.cypress.io/). Ils s'exécutent sur des services en mémoire (`src/services/memory/`), sans Firebase. Le plan de test est dans [`docs/tests/plan-de-test.md`](docs/tests/plan-de-test.md).
+Les tests de bout en bout utilisent [Cypress](https://docs.cypress.io/). Ils s'exécutent sur des services en mémoire (`src/services/memory/`), sans l'API. Le plan de test est dans [`docs/tests/plan-de-test.md`](docs/tests/plan-de-test.md).
 
 ```bash
 pnpm e2e        # suite complète en ligne de commande
