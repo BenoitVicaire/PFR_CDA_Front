@@ -16,7 +16,7 @@ import {
 
 import { seedDefaultCategories } from "@/features/categories/seed-default-categories"
 import { auth } from "@/lib/firebase"
-import type { AuthService } from "@/services/auth-service"
+import { AuthError, type AuthService } from "@/services/auth-service"
 import { rethrowAuthError, toAuthError } from "@/services/firebase/auth-error"
 import { firebaseCategoryService } from "@/services/firebase/category.service"
 import { deleteUserData } from "@/services/firebase/user-data"
@@ -69,6 +69,11 @@ export const firebaseAuthService: AuthService = {
   async sendPasswordReset(email) {
     auth.languageCode = "fr" // e-mail et page de réinitialisation de Firebase en français
     await sendPasswordResetEmail(auth, email).catch(rethrowAuthError)
+  },
+
+  // Firebase héberge sa propre page : le lien de son e-mail n'ouvre pas la nôtre.
+  async resetPassword() {
+    throw new AuthError("invalid-reset-link")
   },
 
   async deleteAccount(password) {

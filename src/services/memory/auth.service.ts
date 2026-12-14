@@ -92,6 +92,14 @@ export const memoryAuthService: AuthService = {
     if (!accounts.has(email)) throw new AuthError("user-not-found")
   },
 
+  // Jeton accepté par les tests : "jeton-valide".
+  async resetPassword(email, token, password) {
+    const account = accounts.get(email)
+    if (!account || token !== "jeton-valide") throw new AuthError("invalid-reset-link")
+    accounts.set(email, { ...account, password })
+    setCurrentUser(null)
+  },
+
   async deleteAccount(password) {
     const account = currentUser ? accounts.get(currentUser.email) : undefined
     if (!account || account.password !== password) {

@@ -57,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     logout: authService.logout,
     updateDisplayName,
     sendPasswordReset: authService.sendPasswordReset,
+    resetPassword: authService.resetPassword,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
