@@ -17,6 +17,15 @@ export default defineConfig(({ mode }) => ({
             },
           ]
         : []),
+      // Mode `laravel` : le même point d'entrée désigne les services de l'API.
+      ...(mode === "laravel"
+        ? [
+            {
+              find: /^@\/services$/,
+              replacement: path.resolve(import.meta.dirname, "./src/services/laravel/index.ts"),
+            },
+          ]
+        : []),
       { find: "@", replacement: path.resolve(import.meta.dirname, "./src") },
     ],
   },

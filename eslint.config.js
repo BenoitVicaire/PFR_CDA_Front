@@ -29,7 +29,7 @@ export default defineConfig([
         {
           patterns: [
             {
-              regex: "^(firebase(/|$)|@/lib/firebase$|@/services/(firebase|memory)(/|$))",
+              regex: "^(firebase(/|$)|@/lib/firebase$|@/services/(firebase|memory|laravel)(/|$))",
               message: "Passer par `@/services` (DC-001).",
             },
           ],
