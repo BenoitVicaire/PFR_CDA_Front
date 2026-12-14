@@ -1,7 +1,7 @@
 import { AuthError, type AuthService } from "@/services/auth-service"
 import type { User } from "@/types"
 
-import { ApiError, notAvailable, request } from "./client"
+import { ApiError, request } from "./client"
 import { clearToken, getToken, notify, saveToken, subscribe } from "./session"
 
 interface ApiUser {
@@ -26,6 +26,7 @@ function toAuthError(error: unknown): unknown {
   if (error.status === 429) return new AuthError("too-many-requests")
   if (error.status === 401) return new AuthError("invalid-credential")
   // Le format est déjà vérifié par le formulaire : une erreur sur l'e-mail signale un doublon.
+  if (error.errors.token) return new AuthError("invalid-reset-link")
   if (error.errors.email) return new AuthError("email-already-in-use")
   if (error.errors.password) return new AuthError("weak-password")
   return error
@@ -82,7 +83,28 @@ export const laravelAuthService: AuthService = {
     }
   },
 
-  updateDisplayName: () => notAvailable("#8"),
-  sendPasswordReset: () => notAvailable("#9"),
-  deleteAccount: () => notAvailable("#11"),
+  async updateDisplayName(displayName) {
+    await request("PATCH", "/user", { name: displayName })
+  },
+
+  async sendPasswordReset(email) {
+    await request("POST", "/forgot-password", { email }).catch(rethrowAuthError)
+  },
+
+  async resetPassword(email, token, password) {
+    await request("POST", "/reset-password", { email, token, password }).catch(rethrowAuthError)
+    // Le serveur a fermé toutes les sessions du compte.
+    clearToken()
+    notify(null)
+  },
+
+  async deleteAccount(password) {
+    await request("DELETE", "/user", { password }).catch((error: unknown) => {
+      // Ici, une erreur sur le mot de passe signifie qu'il est faux, pas trop faible.
+      if (error instanceof ApiError && error.errors.password) throw new AuthError("invalid-credential")
+      rethrowAuthError(error)
+    })
+    clearToken()
+    notify(null)
+  },
 }

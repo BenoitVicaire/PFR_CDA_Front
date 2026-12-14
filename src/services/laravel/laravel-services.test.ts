@@ -187,8 +187,99 @@ describe("catégories et opérations", () => {
     expect(sent(1).method).toBe("DELETE")
   })
 
-  it("laisse les budgets vides en lecture et refuse l'écriture", async () => {
-    await expect(laravelBudgetService.list("1")).resolves.toEqual([])
-    await expect(laravelBudgetService.delete("1", "2")).rejects.toThrow("#26")
+  it("crée, modifie et supprime une catégorie", async () => {
+    reply(201, {})
+    reply(200, {})
+    reply(204)
+    const data = { name: "Cadeaux", icon: "gift", color: "category-1", type: "expense" as const }
+
+    await laravelCategoryService.create("1", { ...data, isDefault: false })
+    await laravelCategoryService.update("1", "4", { name: "Dons" })
+    await laravelCategoryService.delete("1", "4", "12")
+
+    expect(sent().body).toEqual(data)
+    expect(sent(1).body).toEqual({ name: "Dons" })
+    expect(sent(2)).toMatchObject({ method: "DELETE", body: { fallback_category_id: 12 } })
+  })
+})
+
+describe("budgets", () => {
+  const apiBudget = { id: 5, category_id: 3, month: "2026-03", cap_cents: 5000 }
+  const budget = { id: "5", categoryId: "3", month: "2026-03", capCents: 5000 }
+
+  it("liste les budgets d'un mois et en lit un", async () => {
+    reply(200, { data: [apiBudget] })
+    reply(200, { data: apiBudget })
+    reply(404)
+
+    await expect(laravelBudgetService.list("1", "2026-03")).resolves.toEqual([budget])
+    await expect(laravelBudgetService.get("1", "5")).resolves.toEqual(budget)
+    await expect(laravelBudgetService.get("1", "9")).resolves.toBeNull()
+    expect(sent().url).toContain("/budgets?month=2026-03")
+  })
+
+  it("écrit les budgets avec les noms de l'API", async () => {
+    reply(201, { data: apiBudget })
+    reply(200, { data: apiBudget })
+    reply(204)
+    reply(204)
+
+    await laravelBudgetService.create("1", { categoryId: "3", month: "2026-03", capCents: 5000 })
+    await laravelBudgetService.update("1", "5", { capCents: 6000 })
+    await laravelBudgetService.delete("1", "5")
+    await laravelBudgetService.saveMany(
+      "1",
+      [{ categoryId: "3", month: "2026-04", capCents: 100 }],
+      [{ id: "5", capCents: 200 }],
+    )
+
+    expect(sent().body).toEqual({ category_id: 3, month: "2026-03", cap_cents: 5000 })
+    expect(sent(1).body).toEqual({ cap_cents: 6000 })
+    expect(sent(2).method).toBe("DELETE")
+    expect(sent(3).body).toEqual({
+      creations: [{ category_id: 3, month: "2026-04", cap_cents: 100 }],
+      updates: [{ id: 5, cap_cents: 200 }],
+    })
+  })
+})
+
+describe("compte", () => {
+  it("change le nom et demande un lien de réinitialisation", async () => {
+    reply(200, { data: apiUser })
+    reply(200, {})
+
+    await laravelAuthService.updateDisplayName("Marc")
+    await laravelAuthService.sendPasswordReset("marc@example.com")
+
+    expect(sent()).toMatchObject({ method: "PATCH", body: { name: "Marc" } })
+    expect(sent(1).body).toEqual({ email: "marc@example.com" })
+  })
+
+  it("ferme la session après un nouveau mot de passe", async () => {
+    saveToken("1|abc", true)
+    reply(204)
+
+    await laravelAuthService.resetPassword("marc@example.com", "jeton", "Nouveau-mdp-123")
+
+    expect(getToken()).toBeNull()
+  })
+
+  it("signale un lien périmé", async () => {
+    reply(422, { errors: { token: ["expiré"] } })
+
+    await expect(laravelAuthService.resetPassword("a@b.fr", "x", "y")).rejects.toMatchObject({
+      code: "invalid-reset-link",
+    })
+  })
+
+  it("supprime le compte, ou garde la session si le mot de passe est faux", async () => {
+    saveToken("1|abc", true)
+    reply(422, { errors: { password: ["faux"] } })
+    reply(204)
+
+    await expect(laravelAuthService.deleteAccount("x")).rejects.toMatchObject({ code: "invalid-credential" })
+    expect(getToken()).toBe("1|abc")
+    await laravelAuthService.deleteAccount("bon")
+    expect(getToken()).toBeNull()
   })
 })
