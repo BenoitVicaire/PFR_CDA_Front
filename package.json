@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:laravel": "vite --mode laravel",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "format": "prettier --write .",
