@@ -20,16 +20,16 @@ export default defineConfig([
     },
   },
   {
-    // DC-001 : hors des services, aucun accès direct à Firebase ni à une implémentation ; tout passe par `@/services`.
+    // DC-001 : hors des services, aucun accès direct à une implémentation ; tout passe par `@/services`.
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/services/**", "src/lib/firebase.ts", "src/test/**", "src/**/*.test.{ts,tsx}"],
+    ignores: ["src/services/**", "src/test/**", "src/**/*.test.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
             {
-              regex: "^(firebase(/|$)|@/lib/firebase$|@/services/(firebase|memory|laravel)(/|$))",
+              regex: "^@/services/(memory|laravel)(/|$)",
               message: "Passer par `@/services` (DC-001).",
             },
           ],

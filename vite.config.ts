@@ -27,8 +27,6 @@ export default defineConfig(({ mode }) => ({
         // à part, elles restent dans le cache du navigateur d'une mise en ligne à l'autre.
         codeSplitting: {
           groups: [
-            { name: "firestore", test: /node_modules[\\/].*@firebase[\\/+](firestore|webchannel)/ },
-            { name: "firebase", test: /node_modules[\\/].*@?firebase[\\/+]/ },
             { name: "react", test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
           ],
         },
@@ -43,13 +41,11 @@ export default defineConfig(({ mode }) => ({
     include: ["src/**/*.test.{ts,tsx}"],
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
-      // Hors mesure (ENF-M02) : composants shadcn générés, accès Firebase (à tester avec les émulateurs),
+      // Hors mesure (ENF-M02) : composants shadcn générés,
       // doublures en mémoire, déclarations de types, point d'entrée et outillage de test.
       exclude: [
         "src/components/ui/**",
-        "src/services/firebase/**",
         "src/services/memory/**",
-        "src/lib/firebase.ts",
         "src/types/**",
         "src/main.tsx",
         "src/test/**",
