@@ -1,3 +1,5 @@
 allowBuilds:
   cypress: true
   protobufjs: true
+overrides:
+  fast-uri: ^3.1.9
